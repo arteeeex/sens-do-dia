@@ -20,22 +20,22 @@
   // desenho anterior -> este: 8 min 0,2034 -> 0,1828%; 12 min 0,1814 -> 0,1651%; 16 min 0,1697 ->
   // 0,1513%; 20 min 0,1615 -> 0,1444%; 25 min 0,1535 -> 0,1366%; 35 min 0,1470 -> 0,1282%.
   const DURACOES = {
-    '8': { nome: '8 minutos', Ws: [Math.log(3.23365), Math.log(2.93981), Math.log(2.94461), Math.log(2.90775), Math.log(2.92232)],
+    '8': { extra: '', Ws: [Math.log(3.23365), Math.log(2.93981), Math.log(2.94461), Math.log(2.90775), Math.log(2.92232)],
       ks: [0.19, 0.1075, 0.0875, 0.0775, 0.065], gama: 1.45, gl0: 22,
       duelosPorRodada: [29, 15, 14, 14, 13], adapt: 0, aquec: 0 },
-    '12': { nome: '12 minutos (padrão)', Ws: [Math.log(3.03774), Math.log(2.81477), Math.log(2.75069), Math.log(2.72502), Math.log(2.71086), Math.log(2.69608)],
+    '12': { extra: 'padrão', Ws: [Math.log(3.03774), Math.log(2.81477), Math.log(2.75069), Math.log(2.72502), Math.log(2.71086), Math.log(2.69608)],
       ks: [0.185, 0.10625, 0.085, 0.07125, 0.0625, 0.05375], gama: 1.3875, gl0: 27,
       duelosPorRodada: [36, 22, 20, 19, 19, 18], adapt: 0, aquec: 0 },
-    '16': { nome: '16 minutos', Ws: [Math.log(2.97015), Math.log(2.5788), Math.log(2.5588), Math.log(2.54613), Math.log(2.5391), Math.log(2.53619), Math.log(2.52341), Math.log(2.49968), Math.log(2.5248)],
+    '16': { extra: '', Ws: [Math.log(2.97015), Math.log(2.5788), Math.log(2.5588), Math.log(2.54613), Math.log(2.5391), Math.log(2.53619), Math.log(2.52341), Math.log(2.49968), Math.log(2.5248)],
       ks: [0.18862, 0.12218, 0.10288, 0.09002, 0.07716, 0.06859, 0.06216, 0.05787, 0.05144], gama: 1.57543, gl0: 27,
       duelosPorRodada: [41, 18, 18, 17, 17, 16, 17, 17, 16], adapt: 0, aquec: 0 },
-    '20': { nome: '20 minutos', Ws: [Math.log(2.88237), Math.log(2.60472), Math.log(2.5588), Math.log(2.49571), Math.log(2.48882), Math.log(2.48597), Math.log(2.44883), Math.log(2.4258), Math.log(2.45018), Math.log(2.45018)],
+    '20': { extra: '', Ws: [Math.log(2.88237), Math.log(2.60472), Math.log(2.5588), Math.log(2.49571), Math.log(2.48882), Math.log(2.48597), Math.log(2.44883), Math.log(2.4258), Math.log(2.45018), Math.log(2.45018)],
       ks: [0.185, 0.1125, 0.09, 0.08, 0.07, 0.06, 0.0525, 0.0525, 0.045, 0.04], gama: 1.4875, gl0: 33,
       duelosPorRodada: [44, 24, 22, 21, 21, 20, 19, 20, 19, 18], adapt: 0, aquec: 0 },
-    '25': { nome: '25 minutos', Ws: [Math.log(2.88237), Math.log(2.5018), Math.log(2.47643), Math.log(2.44145), Math.log(2.42034), Math.log(2.3998), Math.log(2.40286), Math.log(2.3807), Math.log(2.36854), Math.log(2.36556), Math.log(2.39491), Math.log(2.37108), Math.log(2.37108), Math.log(2.32413)],
+    '25': { extra: '', Ws: [Math.log(2.88237), Math.log(2.5018), Math.log(2.47643), Math.log(2.44145), Math.log(2.42034), Math.log(2.3998), Math.log(2.40286), Math.log(2.3807), Math.log(2.36854), Math.log(2.36556), Math.log(2.39491), Math.log(2.37108), Math.log(2.37108), Math.log(2.32413)],
       ks: [0.18312, 0.114, 0.095, 0.0855, 0.076, 0.0665, 0.057, 0.057, 0.04987, 0.04513, 0.04038, 0.038, 0.038, 0.03562], gama: 1.53187, gl0: 35,
       duelosPorRodada: [45, 21, 20, 20, 20, 18, 17, 18, 18, 17, 16, 15, 16, 16], adapt: 0, aquec: 0 },
-    '35': { nome: '35 minutos (máximo)', Ws: [Math.log(2.75554), Math.log(2.48992), Math.log(2.42664), Math.log(2.38932), Math.log(2.36415), Math.log(2.35), Math.log(2.34598), Math.log(2.32798), Math.log(2.31881), Math.log(2.29472), Math.log(2.28975), Math.log(2.29182), Math.log(2.27758), Math.log(2.28088), Math.log(2.25818), Math.log(2.22456)],
+    '35': { extra: 'máximo', Ws: [Math.log(2.75554), Math.log(2.48992), Math.log(2.42664), Math.log(2.38932), Math.log(2.36415), Math.log(2.35), Math.log(2.34598), Math.log(2.32798), Math.log(2.31881), Math.log(2.29472), Math.log(2.28975), Math.log(2.29182), Math.log(2.27758), Math.log(2.28088), Math.log(2.25818), Math.log(2.22456)],
       ks: [0.185, 0.11, 0.085, 0.08, 0.07, 0.06, 0.0525, 0.05, 0.045, 0.0425, 0.0375, 0.035, 0.035, 0.03, 0.03, 0.03], gama: 1.5, gl0: 43,
       duelosPorRodada: [52, 29, 24, 25, 25, 24, 23, 23, 23, 23, 22, 22, 23, 23, 23, 24], adapt: 0, aquec: 0 },
   };
@@ -56,8 +56,13 @@
     return p;
   }
   let PROTO = protoDe(DURACAO_PADRAO);
-  // tempo previsto: ~1,05 s por alvo (kill + espera) e ~6 s de pausa por bloco
-  const minutosPrevistos = (ns, adapt, aquec) => ((aquec + ns.reduce((s, n) => s + 4 * (n + adapt), 0)) * 1.05 + ns.length * 4 * 6) / 60;
+  // tempo previsto: 2,015 s por alvo e ~6 s de pausa por bloco. O 2,015 e MEDIDO no 1o teste real
+  // exportado (03/12/2026, analise/sessao_real.py): 1,565 s em media ate o kill (com o limite de 2,5 s)
+  // + 0,45 s de espera. Antes era 1,05 s (suposto): o desenho chamado "8 minutos" levava ~13,4.
+  // A chave de cada duracao (8, 12, ...) e o nome do desenho otimizado; o que aparece e o tempo real.
+  const SEG_POR_ALVO = 2.015;
+  const minutosPrevistos = (ns, adapt, aquec) => ((aquec + ns.reduce((s, n) => s + 4 * (n + adapt), 0)) * SEG_POR_ALVO + ns.length * 4 * 6) / 60;
+  const nomeDuracao = (d) => `uns ${Math.round(minutosPrevistos(d.duelosPorRodada, d.adapt, d.aquec))} minutos${d.extra ? ' (' + d.extra + ')' : ''}`;
   // regras de uma sessao (testes antigos nao tinham isso gravado: valem as regras da epoca)
   const psaDa = (s) => s.psa || { W0: LN3, k: 0.25, rho: 0.5, gama: 1 };
   // faixa (largura em ln) da rodada n: forma livre (uma por rodada, quarta revisao; a rodada extra
@@ -285,7 +290,7 @@
   }
 
   function montarInicio() {
-    $('duracao').innerHTML = Object.entries(DURACOES).map(([k, d]) => `<option value="${k}">${d.nome}</option>`).join('');
+    $('duracao').innerHTML = Object.entries(DURACOES).map(([k, d]) => `<option value="${k}">${nomeDuracao(d)}</option>`).join('');
     $('duracao').value = DURACOES[dados.cfg.duracao] ? dados.cfg.duracao : DURACAO_PADRAO;
     $('dpi').value = dados.cfg.dpi;
     $('sens').value = fmt3(dados.cfg.sens);

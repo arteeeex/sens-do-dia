@@ -8,7 +8,7 @@ entre rodadas), faixa de cada rodada, passo de cada rodada, gama, GL0 e numero d
 passar do tempo. Parte do desenho final da duracao (otimo_orcamento_<d>_final.json) na forma
 livre (ou de outro arquivo, com --de). Confere em 300 mil dias novos contra o desenho atual.
 
-Uso: python otimizar_livre.py <duracao> [N] [--de arquivo.json] [--gama-fixo]
+Uso: python otimizar_livre.py <duracao> [N] [--de arquivo.json] [--gama-fixo] [--orcamento minutos]
      --gama-fixo: gama fica o do desenho atual (exige a mesma evidencia; robusto com ruido alto)
      --sem-custo: otimiza sem o custo de troca nem o aquecimento (a conferencia final continua com eles)
      --adapt N: alvos de adaptacao por bloco
@@ -165,7 +165,7 @@ def main():
     dur = sys.argv[1]
     N = int(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else 120000
     de = sys.argv[sys.argv.index("--de") + 1] if "--de" in sys.argv else os.path.join(BASE, f"otimo_orcamento_{dur}_final.json")
-    orc = float(dur)
+    orc = float(sys.argv[sys.argv.index("--orcamento") + 1]) if "--orcamento" in sys.argv else float(dur)   # minutos (com --orcamento: outro tempo, mesmo desenho de partida)
     atual = json.load(open(os.path.join(BASE, f"otimo_orcamento_{dur}_final.json"), encoding="utf-8"))["desenho"]
     dado = json.load(open(de, encoding="utf-8"))
     if "desenho" in dado:

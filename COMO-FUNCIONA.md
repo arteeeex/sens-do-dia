@@ -407,6 +407,7 @@ No app completo (300 dias simulados): **erro típico de 10,8%**, ruído do méto
 | `analise/robustez_livre.py`, `conferir_adapt_livre.py`, `conferir_adapt_cenarios.py` | Os 9 ataques de cada desenho novo (com custo de troca); alvos de adaptação 0 a 3 |
 | `analise/resposta_centro.py`, `movimento_proprio.py`, `resumo_livre.py`, `duracoes_js.py` | Quanto o centro anda; quanto do movimento do boneco é teu; resumo dos desenhos finais; bloco DURACOES do app gerado dos arquivos |
 | `analise/otimizar_bancada.py`, `otimizar_livre.py --faixa-final --afina-geometrico --min-alvos` | Quinta revisão: a regra exata da bancada PSA (e com as sondas nas pontas) e o afinar até a menor faixa, com os alvos otimizados (`otimo_livre_*_zoom_min12.json`; sem o mínimo de alvos: `*_zoom.json`, `*_afina.json`) |
+| `analise/sessao_real.py`, `otimizar_real.py`, `limite_censura.py`, `otimizar_livre.py --orcamento` | Sexta revisão: lê um teste real exportado (ruído, curvatura, tempo por alvo, qual nota separa melhor as sens), reotimiza com esses números e testa o limite de 2,5 s e a nota com censura (`real_8_orc*.json`) |
 | `analise/velocidade_boneco.py` | Caminho relativo contra só o inimigo nos duelos reais: quem prevê melhor o teu tempo, de lado contra de frente, velocidade na hora do tiro (`velocidade_boneco.json`) |
 | Source 2 Viewer CLI 20.1 | Usado uma vez para tirar as hitboxes (resultado salvo em `analise/hitboxes_cs2.json`). A pasta `ferramentas/` foi apagada na limpeza; para re-extrair as hitboxes, baixar de novo do GitHub do ValveResourceFormat |
 
@@ -506,3 +507,45 @@ Perda e erro típico da sens em 300 mil dias novos, com custo de troca de sens. 
 | Exatamente a regra da bancada PSA v3? | A regra: sondas a ÷1,316 e ×1,316 (25% e 75% da faixa de ÷√3 a ×√3), centro anda w × ¼ da faixa, faixa pela metade, γ = 1, 6 graus de liberdade do ruído inicial. Mesmo com os alvos e as rodadas ajustados (1ª passada de `otimizar_bancada.py`), fica 3× pior: <br>• 12 min: 0,5205% (erro 20,3%) <br>• 8 min: 0,5876% (erro 21,2%) <br>Com as sondas nas pontas da faixa e o centro andando igual à bancada (as primeiras versões do app): 0,2552% (14,3%) e 0,2826% (14,7%). <br>Por quê: a informação de uma rodada cresce com o quadrado da distância entre as sondas, então sondas a 25% e 75% rendem ¼ por alvo. E o passo cheio leva o centro até a sonda que venceu, então o acaso mexe muito o centro | não |
 | O boneco anda na velocidade do CS? | O app toca a 32 amostras/s, a taxa da gravação, com a projeção do CS2. O caminho é o que estava na tua tela no jogo, com o teu movimento junto. Contra o caminho só do inimigo: <br>• empata em prever o teu tempo (z = −0,59); <br>• andar de frente ou de costas atrasa o duelo quase igual a andar de lado (seção 2.1); <br>• na hora de acertar, o alvo ainda andava 1,37× o inimigo sozinho | não: o relativo é o que tu tinha que mirar |
 | Dá para confiar na simulação? | Ela não simula o jogador, e sim o método: 300 mil jogadores com sens ideal, formato de curva, ruído, cansaço e custo de troca sorteados. <br>Vem das demos: caminho do alvo, hitboxes, dano da AK, pesos das situações, limite por alvo. <br>É suposto: o ruído de um alvo para outro (0,38 em ln do tempo) e o formato da curva. Por isso o ruído é sorteado de ×0,5 a ×2, e os ataques testam curvas que o otimizador nunca viu. <br>No teste, o app decide com o ruído medido no dia; o suposto só escolhe quantos alvos vão em cada rodada. Um teste exportado (botão Exportar) troca o suposto pelo medido | — |
+
+### Sexta revisão (05/12/2026): o primeiro teste real exportado
+
+Teste de 03/12, desenho "8 min", sens de partida 0,4, resultado 0,4596 (faixa 0,380 a 0,556). Medido nos 340 alvos (`analise/sessao_real.py`):
+
+| | Suposto na simulação | Medido no teste |
+|---|---|---|
+| Tempo por alvo (kill + 0,45 s de espera) | 1,05 s | **2,015 s** (1,565 + 0,45) |
+| Ruído por alvo, mesma situação (ln t) | 0,38 | 0,497 |
+| Curvatura (pico, ln t por ln(sens)²) | 0,28 | 0,555 ± 0,307 |
+| Ruído extra do bloco | 0,04 | nenhum a mais (pares de blocos batem com o ruído dos alvos) |
+| Alvos com tempo esgotado (2,5 s) | — | 30,6% (fino 40%, curto 38%, rápido 38%, médio 29%, flick 7%, virada 0%) |
+
+- **Duração mostrada:** MUDOU. O desenho "8 min" levou cerca de 13,4 min reais, porque cada alvo leva 2,015 s e não 1,05 s. O app agora mostra o tempo real (13, 20, 27, 35, 43 e 61 min). Os desenhos continuam os mesmos.
+- **A conta por fora bate com o app:** refazendo com todos os alvos, a curva dá 0,4625 e o modelo com censura dá 0,4705. O app deu 0,4596.
+- **Nota do alvo:** fica ln(tempo até o kill). O tempo do 1º tiro, o tempo do 1º dano, o erro da mira e o acerto também foram testados. Eles só andam numa direção (sens alta = atira antes e erra mais) e empurrariam a sens para a ponta. Só o tempo até o kill tem um ponto ótimo.
+- **Desenho reotimizado com os números reais** (`otimizar_real.py`, mesmo tempo real):
+
+  | Curvatura real | Perda do app | Perda do reotimizado |
+  |---|---|---|
+  | ×2 (o medido) | 0,3208% | 0,2866% |
+  | ×1 | 0,2354% | 0,2839% |
+  | ×3 | 0,4529% | 0,3541% |
+  | Suposição antiga | 0,1828% | 0,2263% |
+
+  O reotimizado só ganha se a curva for mesmo ×2. Com um teste só, a medida da curvatura ainda é incerta (±55%). Por isso fica o atual.
+- **Limite de 2,5 s** (`limite_censura.py`): subir para 3 a 5 s dá no máximo +2,3% de informação por minuto. Fica 2,5 s.
+- **Tempo esgotado contado como censura** (Tobit) em vez de 2,5 s: dá cerca de +10% de informação. Mas isso supõe que a sens só desloca o tempo e precisa estimar a média de cada situação no próprio teste. Fica para quando houver mais testes exportados para conferir.
+- **Pesos das situações:** ficam os das demos. Média sem peso daria +5% de informação, mas mediria outra coisa (não o teu jogo real).
+- **Cuidado:** no teste o 1º tiro acerta só 17,6% e o 1º dano sai em 1,14 s (mediana). Nas demos sai em 0,28 s. O teste está bem mais difícil que o jogo. As duas sondas jogam igual, então a comparação continua justa.
+- **rt gravado:** é o primeiro movimento do mouse. Como o mouse já está andando, ele não mede reação. Ele não entra em nenhuma conta.
+- **Reotimizado com a incerteza da curva** (`otimizar_real.py`, cada dia sorteia a curvatura da medida 0,555 ± 0,307; `robustez_real.py`, 300 mil dias novos e os 9 ataques):
+
+  | Duração | Perda nos dias novos (novo × app) | Perde do app em |
+  |---|---|---|
+  | 13 min | 0,3052% × 0,3370% | 6 de 14 mundos |
+  | 20 min | 0,2737% × 0,3086% | 6 de 14 mundos |
+
+  Ele perde quando a melhor sens está longe (até ±60%), com curvas novas, com a curva plana (×1 e ×0,5), com o ruído ×2 e na suposição antiga. O que ele ganha na média vem de apostar numa curva íngreme. Por isso não muda. As outras durações foram paradas, porque o motivo da perda é o mesmo.
+- **Censura sem acertar o modelo** (`censura_robusta.py`): a nota com censura ganha +12% se a sens só desloca o tempo e +27% com cauda pesada. Mas perde 35% se o tempo esgota por errar tiro e isso não depende da sens. A média de hoje nunca perde. Fica a média.
+- **Fluidez:** o teste rodou a 149 quadros por segundo, cravados, num monitor de 150 Hz. Não teve travada.
+- **Teste mais difícil que o jogo:** até 0,5 s, o dano saiu em 14,7% dos alvos no teste e em 40,1% dos duelos nas demos. Nas demos tu já espera o inimigo (som, ângulo conhecido), e isso o teste não reproduz. Como as duas sondas jogam igual, a comparação continua justa.
