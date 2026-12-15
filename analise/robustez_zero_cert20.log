@@ -1,0 +1,13 @@
+dias novos (300 a 2000 eDPI)           novo 0.3683% (erro 14.2%) | app 1.2046% (erro 22.0%) | dif -0.8363*
+com custo de troca e aquecimento       novo 0.3755% (erro 14.3%) | app 1.2123% (erro 22.1%) | dif -0.8368*
+sem cansaco                            novo 0.3296% (erro 13.4%) | app 1.1423% (erro 21.3%) | dif -0.8127*
+ruido x0,5                             novo 0.2338% (erro 11.0%) | app 1.0047% (erro 19.4%) | dif -0.7709*
+ruido x2                               novo 0.7795% (erro 20.4%) | app 1.8259% (erro 27.9%) | dif -1.0464*
+curva x1 (a suposta antes)             novo 0.3509% (erro 17.2%) | app 0.9747% (erro 26.2%) | dif -0.6238*
+curva x3                               novo 0.3982% (erro 10.8%) | app 1.4935% (erro 17.8%) | dif -1.0953*
+curvas novas (reta longe, ingreme)     novo 0.5604% (erro 15.1%) | app 1.8613% (erro 24.5%) | dif -1.3009*
+melhor sens fora da faixa (200 a 3000) novo 0.5709% (erro 17.7%) | app 7.2181% (erro 44.5%) | dif -6.6472*
+melhor sens perto do meio (+-40%)      novo 0.3770% (erro 14.1%) | app 0.3088% (erro 11.9%) | dif +0.0682*
+suposicao antiga (1,05 s, ruido x1, curva x1) novo 0.2509% (erro 14.7%) | app 0.8080% (erro 23.8%) | dif -0.5571*
+
+pior em 1 de 11

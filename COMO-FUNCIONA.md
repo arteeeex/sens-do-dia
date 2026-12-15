@@ -9,7 +9,7 @@ Versão de 01/11/2026. Tu joga uns 12 minutos e o app acha, com um **PSA afinand
 ## 1. Como usar
 
 1. Dois cliques em **`Abrir Sens do Dia.cmd`** (abre no Brave; precisa de navegador Chromium para o raw input do mouse).
-2. Confere o DPI, a tua sens de hoje, o formato da imagem do CS2 (nativo, 4:3 esticado etc.) e a **duração** (8, 12, 16, 20, 25 ou 35 min; padrão 12). Cada duração tem os seus números exatos (seção 5): mais tempo = sens um pouco mais certa.
+2. Escolhe **o que tu quer**: **achar a sens do zero** (padrão: procura de 300 a 2000 eDPI e não usa a sens que tu digita; seção 8, sétima revisão) ou **afinar a sens que tu já usa**. Confere o DPI, a tua sens de hoje (só no modo afinar), o formato da imagem do CS2 (nativo, 4:3 esticado etc.) e a **duração** (8, 12, 16, 20, 25 ou 35 min; padrão 12). Cada duração tem os seus números exatos (seção 5): mais tempo = sens um pouco mais certa.
 3. **Começar.** Tela cheia, mouse travado, Esc pausa. A sens de cada bloco aparece no canto.
 4. No fim: a sens do dia, o ruído do método, a régua das rodadas e o comando `sensitivity X` para copiar.
 5. **"Jogar mais uma rodada"** afina mais (4 blocos com o tamanho da última rodada).
@@ -549,3 +549,72 @@ Teste de 03/12, desenho "8 min", sens de partida 0,4, resultado 0,4596 (faixa 0,
 - **Censura sem acertar o modelo** (`censura_robusta.py`): a nota com censura ganha +12% se a sens só desloca o tempo e +27% com cauda pesada. Mas perde 35% se o tempo esgota por errar tiro e isso não depende da sens. A média de hoje nunca perde. Fica a média.
 - **Fluidez:** o teste rodou a 149 quadros por segundo, cravados, num monitor de 150 Hz. Não teve travada.
 - **Teste mais difícil que o jogo:** até 0,5 s, o dano saiu em 14,7% dos alvos no teste e em 40,1% dos duelos nas demos. Nas demos tu já espera o inimigo (som, ângulo conhecido), e isso o teste não reproduz. Como as duas sondas jogam igual, a comparação continua justa.
+
+### Sétima revisão (13/12/2026): achar a sens do zero
+
+**O defeito que ele achou:** o resultado gruda na sens digitada. Começando em 0.3 acha perto de 0.3; começando em 0.6, perto de 0.6. O PSA de afinar só compara sens perto do começo e anda no máximo uns ×1,8 no teste todo. Além disso, ele foi otimizado supondo a melhor sens até 40% longe da digitada, ou seja, para quem já sabe a sua. Os dois testes dele mostram isso: 1000 eDPI → 1117 (faixa 938 a 1332) e 640 eDPI → 735 (faixa 608 a 889). As faixas nem se encostam.
+
+**A pergunta certa:** a pessoa não sabe a sua sens. Então a melhor sens pode estar em qualquer lugar de 300 a 2000 eDPI (log-uniforme, cobre praticamente quem joga CS2), e o teste começa no meio: raiz de 300 × 2000 = 774,6 eDPI, sem usar a sens digitada. Mesma simulação calibrada pelo teste real (2,015 s por alvo, ruído ×1,308, curvatura incerta), 300 mil dias novos, tempo real de 20 minutos:
+
+| Modelo | Perda | Erro de sens | Dentro de 10% |
+|---|---|---|---|
+| PSA de afinar do app (12) começando no meio | 1,205% | 22,0% | 40,0% |
+| Varredura (7 sens de 300 a 2000, 12 alvos cada) + PSA otimizado | 0,429% | 15,5% | 57,2% |
+| **PSA largo otimizado (sem varredura)** | **0,368%** | **14,2%** | **58,6%** |
+
+- **Varredura** (`achar_do_zero.py`, `otimizar_zero.py`): joga K sens espalhadas, acha a melhor por parábola e o PSA afina em volta. Foram testadas K de 4 a 9, 8 a 16 alvos e 1 ou 2 passadas, e a ordem de baixo para cima ou do meio para as pontas. Tudo dá 0,427% a 0,433%: a forma da varredura quase não importa.
+- **PSA largo** (`otimizar_psa_largo.py`): o mesmo PSA, mas o otimizador escolhe faixa e passo sabendo que a sens pode estar em qualquer lugar. Ele mesmo virou uma varredura em duas pontas: a 1ª rodada compara 319 com 1880 eDPI (×5,887 entre as sondas), com passo grande (0,215). A faixa cai rodada a rodada (×3,600, ×2,869 ... ×2,121), em 9 rodadas de 9, 18, 19, 15, 13, 12, 13, 13 e 13 alvos, gama 1,2625, GL0 15. Ganhou da varredura e não precisa de nada novo no app.
+- **Ataques** (`robustez_zero.py`, contra o PSA de afinar começando no meio): o largo ganha em 10 de 11 cenários: custo de troca, sem cansaço, ruído ×0,5 e ×2, curva ×1 e ×3, curvas novas, melhor sens fora da faixa (200 a 3000 eDPI: 0,577% contra 7,218%) e a suposição antiga. Só perde quando a melhor sens está até 40% da digitada (0,376% contra 0,309%). É para isso que o modo **afinar** continua no app.
+- **No simulador do próprio app** (`?cobertura=200&duracao=z20&largo`): erro típico de 20,3% para 7,7%, e a faixa de 95% acerta 100% (antes 68,5%). Perto do começo (`?cobertura=200&duracao=z20`) empata com o de afinar: 7,1% contra 7,1%.
+- **Pesos das situações:** continuam os das demos. Eles definem o que é "a melhor sens" (o teu jogo real) e não dependem de saber a sens.
+
+### Oitava revisão (15/12/2026): o modo zero é o melhor possível?
+
+Ele pediu certeza de que o modo "achar do zero" é o melhor modelo. Simulação nenhuma prova "melhor de todos os modelos que existem"; ela prova que ganha dos que foram testados. Então foram feitos os três testes que faltavam, todos no mesmo mundo (melhor sens de 300 a 2000 eDPI, calibrado pelo teste real):
+
+**1. Certificado de ótimo local** (`certificado_zero.py`, igual ao da 4ª revisão). Cada volta usa 400 mil dias novos e mede 148 a 260 vizinhos: cada faixa, passo e número de alvos ±, gama, GL0, faixas e passos todos juntos, e uma rodada a mais ou a menos (agora com o tempo real de 2,015 s por alvo). Só mexe se o vizinho ganhar além do acaso (Bonferroni, 5%).
+
+| Duração | Voltas | Resultado | Ganho total (400 mil dias novos) |
+|---|---|---|---|
+| 27 min | 1 | certificado de cara | — |
+| 20 min | 4 | 3 faixas +0,01 (×5,946, ×2,412, ×2,321) | −0,00004 ponto (0,01% relativo) |
+| 13 min | 5 | 4 faixas +0,01 (×6,346, ×2,968, ×2,632, ×2,499) | −0,00009 ponto (0,02% relativo) |
+
+O otimizador já tinha parado praticamente no ótimo. As faixas certificadas foram para o app de qualquer jeito, porque são melhora de graça.
+
+**2. Concorrente bayesiano** (`bayes_zero.py`). Ele guarda a chance de cada (melhor sens, curvatura de cada lado) num grid e escolhe a sens final pelo menor prejuízo esperado. Foi testado de vários jeitos: com as sondas do PSA ou sondas próprias (centro onde a chance aponta, faixa por cronograma ou pelo desvio), e lendo só as diferenças de cada rodada ou os níveis de todos os blocos do dia. Mesmos dias, mesmo tempo (20 min), 10 mil dias:
+
+| Bayesiano realista (curva em parábola torta) | Perda | Contra o PSA (0,377%) |
+|---|---|---|
+| Sondas do PSA, leitura bayesiana | 0,480% a 0,508% | pior |
+| Sondas próprias (faixa ×0,6 a ×1,25 da do app) | 0,531% a 0,628% | pior |
+| Sondas pelo desvio da chance | 0,680% a 1,173% | pior |
+
+Ele perde em todas as formas. Para saber se sobra espaço, foi montado também o **bayesiano oráculo**, que sabe a forma EXATA do mundo simulado (os 3 tipos de curva, a escala da curva, a faixa). Ele é o teto do que qualquer método tiraria desses dados: 0,288% a 0,304% contra 0,370% do PSA, ou seja ~20% menos perda. Só que esse teto depende de acertar a forma da curva, que ninguém conhece de verdade. Nos ataques (`ataque_oraculo.py`, 3 mil dias cada) ele desmorona:
+
+| Mundo | PSA | Oráculo |
+|---|---|---|
+| o que ele supõe | 0,384% | 0,304% |
+| ruído ×2 | 0,799% | 0,676% |
+| curva ×0,5 | 0,406% | 0,340% |
+| curva ×1,5 | 0,403% | 0,420% |
+| só curva reta longe | 0,995% | 1,070% |
+| curvas novas (reta, íngreme) | 0,541% | **1,613%** |
+| melhor sens fora da faixa (200 a 3000) | 0,562% | **1,038%** |
+
+O PSA não supõe forma de curva nenhuma (só olha qual lado rendeu mais e quanto), por isso aguenta tudo. Um método que ganhasse dele precisaria saber a forma da tua curva, e um teste só não basta para isso.
+
+**3. A faixa de 300 a 2000 eDPI.** Foi otimizado um desenho para 200 a 3000 (mesmo começo, 775 eDPI, porque o meio é o mesmo) e os dois foram comparados em 300 mil dias:
+
+| Onde está a melhor sens | Desenho 300–2000 | Desenho 200–3000 |
+|---|---|---|
+| 300 a 2000 | **0,372%** | 0,396% |
+| 500 a 1200 (perto do meio) | **0,375%** | 0,405% |
+| 200 a 3000 | 0,565% | **0,396%** |
+| 150 a 4000 | 1,336% | **0,442%** |
+
+O de 200–3000 só compensa se mais de ~13% das pessoas tiverem a melhor sens fora de 300–2000. Entre os profissionais de CS2 isso é raríssimo (quase todos jogam entre 400 e 1600 eDPI). Então 300–2000 fica.
+
+**4. Ataques no desenho certificado** (`robustez_zero.py psa_largo_20.4_cert.json`): continua ganhando em 10 de 11 cenários contra o PSA de afinar começando no meio (por exemplo, 0,368% contra 1,205% em dias novos; 0,571% contra 7,218% com a sens fora da faixa). Só perde quando a melhor sens está a até 40% do começo (0,377% contra 0,309%), o caso do modo afinar. No simulador do próprio app: cobertura 100% (200 de 200 dias) com erro típico de 7,7% (20 min) e 9,4% (13 min), sem erro no console.
+
+**Conclusão:** no mundo simulado, o PSA largo é ótimo local certificado e ganha de todos os concorrentes testados que não precisam adivinhar a forma da curva: varredura, PSA de afinar, bayesiano realista. O único que ganha dele é o oráculo, e só quando ele sabe a forma da curva; fora disso, ele perde por até 3×. O que ainda pode mudar a resposta não é outro modelo, e sim dado real: mais testes exportados para medir a forma da curva e o ruído de verdade.

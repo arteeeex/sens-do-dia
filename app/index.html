@@ -62,7 +62,7 @@
 
 <div id="inicio" class="pagina">
   <h1>Sens do Dia</h1>
-  <p class="fraco">Tu joga uns 20 minutos (ou menos, se escolher) e o app acha a sens com que tu mais rende hoje. Os pesos de cada situação vêm das tuas próprias partidas. Nada de medir mousepad.</p>
+  <p class="fraco">Tu joga uns 20 minutos e o app acha a sens com que tu mais rende hoje, mesmo que tu não faça ideia de qual é: ele procura de 300 a 2000 eDPI. Os pesos de cada situação vêm das tuas próprias partidas. Nada de medir mousepad.</p>
 
   <div id="retomar" class="painel oculto" style="margin-top:18px">
     <h3>Teste de hoje pela metade</h3>
@@ -86,7 +86,13 @@
   <div class="painel">
     <div class="grade g3">
       <div><label for="dpi">DPI do mouse</label><input id="dpi" type="number" min="100" max="32000" step="50" autocomplete="off"></div>
-      <div><label for="sens">Tua sens no CS2 hoje</label><input id="sens" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="modo">O que tu quer</label>
+        <select id="modo" autocomplete="off">
+          <option value="zero">Achar a minha sens do zero (não sei qual é)</option>
+          <option value="afinar">Afinar a sens que eu já uso</option>
+        </select>
+      </div>
+      <div><label for="sens" id="sens-rotulo">Tua sens no CS2 hoje</label><input id="sens" type="text" inputmode="decimal" autocomplete="off"></div>
       <div><label for="formato">Formato da imagem no CS2</label>
         <select id="formato" autocomplete="off">
           <option value="nativo">Nativo (do tamanho do monitor)</option>

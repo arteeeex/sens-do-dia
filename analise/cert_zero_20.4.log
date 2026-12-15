@@ -1,0 +1,12 @@
+volta 1: perda 0.3717% (20.39 min) | 173 vizinhos | so mexe se t < -3.44 | melhor: faixa 5 +0.01 -0.00002 ponto (t = -3.6)
+   top 5: faixa 5 +0.01 -0.0000 (t -3.6) | faixa 1 +0.01 -0.0000 (t -3.4) | faixa 6 +0.01 -0.0000 (t -2.6) | passo 8 -0.005 -0.0000 (t -2.0) | alvo da rodada 9 para a 2 -0.0000 (t -1.7)
+  -> mexe: faixa 5 +0.01 | alvos [9, 18, 19, 15, 13, 12, 13, 13, 13] | faixas x5.8872, 3.5995, 2.8690, 2.5193, 2.4124, 2.2976, 2.2186, 2.1638, 2.1210 | passos 0.2150, 0.2094, 0.1525, 0.1169, 0.0937, 0.0806, 0.0756, 0.0706, 0.0606 | gama 1.2625 | gl0 15
+volta 2: perda 0.3735% (20.39 min) | 173 vizinhos | so mexe se t < -3.44 | melhor: faixa 1 +0.01 -0.00003 ponto (t = -4.4)
+   top 5: faixa 1 +0.01 -0.0000 (t -4.4) | faixa 6 +0.01 -0.0000 (t -4.3) | faixa 7 +0.01 -0.0000 (t -2.4) | faixa 1 +0.03 -0.0000 (t -2.3) | faixa 4 +0.01 -0.0000 (t -2.2)
+  -> mexe: faixa 1 +0.01 | alvos [9, 18, 19, 15, 13, 12, 13, 13, 13] | faixas x5.9464, 3.5995, 2.8690, 2.5193, 2.4124, 2.2976, 2.2186, 2.1638, 2.1210 | passos 0.2150, 0.2094, 0.1525, 0.1169, 0.0937, 0.0806, 0.0756, 0.0706, 0.0606 | gama 1.2625 | gl0 15
+volta 3: perda 0.3741% (20.39 min) | 173 vizinhos | so mexe se t < -3.44 | melhor: faixa 6 +0.01 -0.00002 ponto (t = -4.4)
+   top 5: faixa 6 +0.01 -0.0000 (t -4.4) | passo 8 -0.005 -0.0001 (t -3.1) | faixa 8 -0.01 -0.0000 (t -1.9) | faixa 7 +0.01 -0.0000 (t -1.6) | faixa 1 +0.01 -0.0000 (t -1.4)
+  -> mexe: faixa 6 +0.01 | alvos [9, 18, 19, 15, 13, 12, 13, 13, 13] | faixas x5.9464, 3.5995, 2.8690, 2.5193, 2.4124, 2.3207, 2.2186, 2.1638, 2.1210 | passos 0.2150, 0.2094, 0.1525, 0.1169, 0.0937, 0.0806, 0.0756, 0.0706, 0.0606 | gama 1.2625 | gl0 15
+volta 4: perda 0.3741% (20.39 min) | 173 vizinhos | so mexe se t < -3.44 | melhor: faixa 1 +0.01 -0.00001 ponto (t = -2.4)
+   top 5: faixa 1 +0.01 -0.0000 (t -2.4) | alvo da rodada 3 para a 2 -0.0000 (t -2.0) | faixa 4 +0.01 -0.0000 (t -2.0) | alvo da rodada 9 para a 2 -0.0000 (t -1.3) | alvo da rodada 7 para a 2 -0.0000 (t -0.8)
+OTIMO LOCAL CERTIFICADO: nenhum vizinho ganha alem do acaso em dias novos

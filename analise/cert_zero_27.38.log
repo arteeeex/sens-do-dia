@@ -1,0 +1,3 @@
+volta 1: perda 0.3392% (27.37 min) | 260 vizinhos | so mexe se t < -3.55 | melhor: faixa 4 +0.01 -0.00001 ponto (t = -2.9)
+   top 5: faixa 4 +0.01 -0.0000 (t -2.9) | passo 8 -0.005 -0.0000 (t -2.7) | faixa 5 +0.01 -0.0000 (t -2.3) | faixa 11 +0.01 -0.0000 (t -2.2) | alvo da rodada 12 para a 2 -0.0000 (t -2.2)
+OTIMO LOCAL CERTIFICADO: nenhum vizinho ganha alem do acaso em dias novos

@@ -38,8 +38,28 @@
     '35': { extra: 'máximo', Ws: [Math.log(2.75554), Math.log(2.48992), Math.log(2.42664), Math.log(2.38932), Math.log(2.36415), Math.log(2.35), Math.log(2.34598), Math.log(2.32798), Math.log(2.31881), Math.log(2.29472), Math.log(2.28975), Math.log(2.29182), Math.log(2.27758), Math.log(2.28088), Math.log(2.25818), Math.log(2.22456)],
       ks: [0.185, 0.11, 0.085, 0.08, 0.07, 0.06, 0.0525, 0.05, 0.045, 0.0425, 0.0375, 0.035, 0.035, 0.03, 0.03, 0.03], gama: 1.5, gl0: 43,
       duelosPorRodada: [52, 29, 24, 25, 25, 24, 23, 23, 23, 23, 22, 22, 23, 23, 23, 24], adapt: 0, aquec: 0 },
+    // Modo ACHAR DO ZERO (13/12/2026, pedido dele: 'o cara nao sabe a sens dele'): a melhor sens
+    // pode estar em qualquer lugar de 300 a 2000 eDPI e o teste comeca no meio (raiz de 300 x 2000 =
+    // 774,6 eDPI), sem depender da sens que a pessoa digita. analise/otimizar_psa_largo.py, calibrado
+    // pelo teste real; ganhou da varredura + PSA (achar_do_zero.py, otimizar_zero.py) e do PSA de
+    // afinar comecando no meio em 10 de 11 ataques nas 3 duracoes (robustez_zero.py); 20 min: perda 0,368%
+    // contra 1,205%. So perde quando a melhor sens esta ate 40% da digitada: para isso fica o modo afinar.
+    // 15/12/2026: otimo local CERTIFICADO nas 3 duracoes (certificado_zero.py, dias novos, Bonferroni);
+    // z13 e z20 com as faixas certificadas (ganho de 0,02% e 0,01% relativo). Bayesiano perdeu (bayes_zero.py).
+    'z13': { zero: true, extra: '', Ws: [Math.log(6.34571), Math.log(3.61594), Math.log(2.96822), Math.log(2.63216), Math.log(2.49879), Math.log(2.42494), Math.log(2.32985), Math.log(2.28372)],
+      ks: [0.21, 0.21625, 0.15, 0.11125, 0.0975, 0.0775, 0.0775, 0.0725], gama: 1.27500, gl0: 17,
+      duelosPorRodada: [7, 14, 13, 9, 9, 7, 8, 9], adapt: 0, aquec: 0 },
+    'z20': { zero: true, extra: 'padrão', Ws: [Math.log(5.94636), Math.log(3.59955), Math.log(2.86900), Math.log(2.51925), Math.log(2.41241), Math.log(2.32072), Math.log(2.21860), Math.log(2.16383), Math.log(2.12098)],
+      ks: [0.215, 0.20937, 0.1525, 0.11687, 0.09375, 0.08062, 0.07562, 0.07062, 0.06062], gama: 1.26250, gl0: 15,
+      duelosPorRodada: [9, 18, 19, 15, 13, 12, 13, 13, 13], adapt: 0, aquec: 0 },
+    'z27': { zero: true, extra: '', Ws: [Math.log(5.13859), Math.log(3.32250), Math.log(2.72716), Math.log(2.47272), Math.log(2.37713), Math.log(2.30265), Math.log(2.21661), Math.log(2.16162), Math.log(2.13157), Math.log(2.08936), Math.log(2.06857), Math.log(2.01750)],
+      ks: [0.25043, 0.22576, 0.16183, 0.12504, 0.10575, 0.09288, 0.08574, 0.08181, 0.07216, 0.06216, 0.05466, 0.05466], gama: 1.42543, gl0: 18,
+      duelosPorRodada: [12, 21, 18, 14, 13, 13, 13, 14, 13, 12, 12, 13], adapt: 0, aquec: 0 },
   };
   const DURACAO_PADRAO = '12';
+  const DURACAO_PADRAO_ZERO = 'z20';
+  const EDPI_LO = 300, EDPI_HI = 2000;
+  const EDPI_MEIO = Math.sqrt(EDPI_LO * EDPI_HI);   // 774,6 eDPI: onde o modo achar do zero comeca
   function protoDe(chave) {
     const d = DURACOES[chave] || DURACOES[DURACAO_PADRAO];
     const p = Object.assign({ chave: DURACOES[chave] ? chave : DURACAO_PADRAO }, d);
@@ -252,8 +272,14 @@
     const dpi = parseInt($('dpi').value, 10);
     const sens = parseFloat(String($('sens').value).replace(',', '.'));
     const formato = $('formato').value;
-    const duracao = $('duracao').value || DURACAO_PADRAO;
-    return { dpi, sens, formato, duracao, ok: dpi >= 100 && dpi <= 32000 && sens > 0.01 && sens < 20 };
+    const modo = $('modo').value === 'afinar' ? 'afinar' : 'zero';
+    const padrao = modo === 'zero' ? DURACAO_PADRAO_ZERO : DURACAO_PADRAO;
+    let duracao = $('duracao').value || padrao;
+    if (!DURACOES[duracao] || !!DURACOES[duracao].zero !== (modo === 'zero')) duracao = padrao;
+    const okDpi = dpi >= 100 && dpi <= 32000;
+    // achar do zero: a sens de partida e o meio da faixa (nao a que a pessoa digita)
+    const sensTeste = modo === 'zero' ? (okDpi ? EDPI_MEIO / dpi : NaN) : sens;
+    return { dpi, sens, sensTeste, modo, formato, duracao, ok: okDpi && sensTeste > 0.01 && sensTeste < 20 };
   }
 
   // texto "Como funciona" escrito a partir dos numeros da duracao escolhida
@@ -264,7 +290,7 @@
       ? `1. <b>Aquecimento</b> de ${PROTO.aquec} alvos na tua sens (não conta).`
       : `1. <b>Sem aquecimento dentro do teste.</b> Na simulação duelo a duelo, aquecer só gasta tempo: 0 alvos deu a menor perda (20 alvos: +0,004 ponto; 60: +0,007), e mesmo começando 50% mais lento a diferença fica em ±0,01 ponto. Se quiser se sentir quente, aquece no CS antes: não muda a conta.`;
     $('como-2').innerHTML = `2. <b>${PROTO.rodadas} rodadas de PSA, 4 blocos cada.</b> A rodada joga as duas pontas da faixa (A e B) na ordem A B B A (B A A B na seguinte). ` +
-      `A 1ª vai de ÷${num(m, 4)} a ×${num(m, 4)} da tua sens. O centro anda para o lado que rendeu mais, <b>na proporção da força da evidência</b>: ` +
+      `A 1ª vai de ÷${num(m, 4)} a ×${num(m, 4)} ${PROTO.zero ? `do meio da faixa (${Math.round(EDPI_MEIO)} eDPI): quase de ponta a ponta de ${EDPI_LO} a ${EDPI_HI} eDPI, então não importa a sens que tu usa hoje` : 'da tua sens'}. O centro anda para o lado que rendeu mais, <b>na proporção da força da evidência</b>: ` +
       `força = diferença ÷ (${numx(PROTO.gama)} × MDE), entre −1 e 1, e o centro anda força × ` +
       (PROTO.Ws
         ? `o passo da rodada (${PROTO.ks.map(numx).join('; ')}) da faixa. A faixa de cada rodada é ${faixas.join(', ')}: ` +
@@ -283,15 +309,29 @@
     explicarProtocolo();
     $('tempo-info').textContent = `Leva uns ${Math.round(minutosPrevistos(PROTO.duelosPorRodada, PROTO.adapt, PROTO.aquec))} minutos: ` +
       `${PROTO.aquec ? PROTO.aquec + ' de aquecimento e ' : ''}${PROTO.rodadas} rodadas com ${PROTO.duelosPorRodada.join(', ')} alvos por bloco.`;
-    $('setup-info').textContent = c.ok
-      ? `cm/360: ${num(cm360(c.sens, c.dpi), 1)} · eDPI: ${Math.round(c.sens * c.dpi)} · 1ª rodada: ${fmt3(c.sens / Math.exp(PROTO.W0 / 2))} contra ${fmt3(c.sens * Math.exp(PROTO.W0 / 2))}, depois a faixa vai afinando (${PROTO.Ws ? listaFaixas(PROTO, PROTO.rodadas).slice(1).join(', ') : '×' + num(PROTO.rho, 4) + ' por rodada'})`
-      : 'Confere o DPI e a sens.';
+    $('sens').disabled = c.modo === 'zero';
+    $('sens-rotulo').textContent = c.modo === 'zero' ? 'Tua sens (não usa neste modo)' : 'Tua sens no CS2 hoje';
+    const st = c.sensTeste;
+    $('setup-info').textContent = !c.ok ? (c.modo === 'zero' ? 'Confere o DPI.' : 'Confere o DPI e a sens.')
+      : (c.modo === 'zero'
+        ? `Procura em toda a faixa de ${EDPI_LO} a ${EDPI_HI} eDPI (sens ${fmt3(EDPI_LO / c.dpi)} a ${fmt3(EDPI_HI / c.dpi)} no teu DPI), sem depender da sens que tu usa. Começa no meio (${fmt3(st)}, ${num(cm360(st, c.dpi), 1)} cm/360). `
+        : `cm/360: ${num(cm360(st, c.dpi), 1)} · eDPI: ${Math.round(st * c.dpi)} · `) +
+        `1ª rodada: ${fmt3(st / Math.exp(PROTO.W0 / 2))} contra ${fmt3(st * Math.exp(PROTO.W0 / 2))}, depois a faixa vai afinando (${PROTO.Ws ? listaFaixas(PROTO, PROTO.rodadas).slice(1).join(', ') : '×' + num(PROTO.rho, 4) + ' por rodada'})`;
     $('btn-comecar').disabled = !c.ok;
   }
 
+  // duracoes do modo escolhido (achar do zero ou afinar)
+  function opcoesDuracao(escolha) {
+    const zero = $('modo').value !== 'afinar';
+    const ks = Object.keys(DURACOES).filter((k) => !!DURACOES[k].zero === zero);
+    $('duracao').innerHTML = ks.map((k) => `<option value="${k}">${nomeDuracao(DURACOES[k])}</option>`).join('');
+    $('duracao').value = ks.includes(escolha) ? escolha : (zero ? DURACAO_PADRAO_ZERO : DURACAO_PADRAO);
+  }
+
   function montarInicio() {
-    $('duracao').innerHTML = Object.entries(DURACOES).map(([k, d]) => `<option value="${k}">${nomeDuracao(d)}</option>`).join('');
-    $('duracao').value = DURACOES[dados.cfg.duracao] ? dados.cfg.duracao : DURACAO_PADRAO;
+    $('modo').value = dados.cfg.modo === 'afinar' ? 'afinar' : 'zero';
+    opcoesDuracao(dados.cfg.duracao);
+    $('modo').addEventListener('input', () => { opcoesDuracao(null); atualizarSetup(); });
     $('dpi').value = dados.cfg.dpi;
     $('sens').value = fmt3(dados.cfg.sens);
     $('formato').value = dados.cfg.formato;
@@ -412,9 +452,10 @@
     const c = lerCfg();
     if (!continuar) {
       if (!c.ok) return;
-      dados.cfg = { dpi: c.dpi, sens: c.sens, formato: c.formato, duracao: c.duracao };
+      dados.cfg = { dpi: c.dpi, sens: isFinite(c.sens) && c.sens > 0 ? c.sens : dados.cfg.sens, formato: c.formato, duracao: c.duracao, modo: c.modo };
       PROTO = protoDe(c.duracao);
-      dados.sessao = novaSessao(dados.cfg);
+      dados.sessao = novaSessao(Object.assign({}, dados.cfg, { sens: c.sensTeste }));
+      if (c.modo === 'zero') dados.sessao.modo = 'zero';
       salvar();
     }
     const s = dados.sessao;
@@ -603,8 +644,8 @@
     const andouPct = Math.exp(xDia) - 1;
     const ganhoTxt = psa
       ? (cam.andou
-        ? `Andou <b>${andouPct > 0 ? '+' : ''}${pct(andouPct)}</b> desde a tua sens de partida (${fmt3(s.sens0)}), mais do que o puro acaso consegue mover o centro (±${pct(Math.exp(1.96 * cam.sigmaCaminho) - 1, 0)}).`
-        : `Andou ${andouPct > 0 ? '+' : ''}${pct(andouPct)} desde a tua sens de partida (${fmt3(s.sens0)}), dentro do que o puro acaso consegue mover o centro (±${pct(Math.exp(1.96 * cam.sigmaCaminho) - 1, 0)}): hoje a tua sens de partida rende igual.`)
+        ? `Andou <b>${andouPct > 0 ? '+' : ''}${pct(andouPct)}</b> desde ${s.modo === 'zero' ? 'o meio da faixa' : 'a tua sens de partida'} (${fmt3(s.sens0)}), mais do que o puro acaso consegue mover o centro (±${pct(Math.exp(1.96 * cam.sigmaCaminho) - 1, 0)}).`
+        : `Andou ${andouPct > 0 ? '+' : ''}${pct(andouPct)} desde ${s.modo === 'zero' ? 'o meio da faixa' : 'a tua sens de partida'} (${fmt3(s.sens0)}), dentro do que o puro acaso consegue mover o centro (±${pct(Math.exp(1.96 * cam.sigmaCaminho) - 1, 0)}): ${s.modo === 'zero' ? 'hoje o meio da faixa rende igual.' : 'hoje a tua sens de partida rende igual.'}`)
       : 'Teste feito na versão antiga (grade com parábola).';
     const semRaw = (s.semRaw ? '<div class="aviso">O navegador não liberou o raw input: o movimento passou pelo Windows. Deixa "Aumentar precisão do ponteiro" desligado e a velocidade do ponteiro no 6/11.</div>' : '')
       + (estadoSalvar === 'enxuto' ? '<div class="aviso">O navegador ficou sem espaço: o teste foi salvo sem a trajetória da mira quadro a quadro (a sens do dia não muda). Exporta o JSON agora para guardar tudo.</div>' : '')
@@ -774,6 +815,9 @@
   }
 
   function rodarSimulacao() {
+    // ?duracao=z20 escolhe o desenho (padrao: 12); ?largo sorteia a melhor sens de 300 a 2000 eDPI em volta do meio
+    if (url.has('duracao')) PROTO = protoDe(url.get('duracao'));
+    const meiaLargura = url.has('largo') ? Math.log(EDPI_HI / EDPI_LO) / 2 : 0.4;
     if (url.has('sim')) {
       const x = parseFloat(url.get('sim')) || 0;
       const { s, verdade } = simularSessao({ x, desloc: { virada: 0.3, rapido: 0.2, fino: -0.1 } }, 99);
@@ -796,7 +840,7 @@
       const r = Stats.rng(5);
       const passo = () => {
         for (let k = 0; k < 5 && feitos < N; k++, feitos++) {
-          const x = (r() - 0.5) * 0.8;
+          const x = (r() - 0.5) * 2 * meiaLargura;
           const { s, verdade } = simularSessao({ x, desloc: { virada: 0.3, rapido: 0.2, fino: -0.1 } }, 1000 + feitos);
           const cam = Stats.caminho(s, pesos);
           if (verdade >= cam.faixa[0] && verdade <= cam.faixa[1]) pega++;

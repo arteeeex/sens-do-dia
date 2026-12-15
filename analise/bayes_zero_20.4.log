@@ -1,0 +1,26 @@
+psa_largo_20.4.json: 10000 dias | PSA do app pelo simular_v: 0.3767%
+sondas do PSA (20.39 min):
+  leitura psa                                  perda 0.3767% | erro 14.6% | dentro de 10%  58.7% | x PSA do app +0.0000 +- 0.0000
+  leitura dif                                  perda 0.4795% | erro 16.5% | dentro de 10%  51.2% | x PSA do app +0.1028 +- 0.0075
+  leitura nivel                                perda 0.5079% | erro 17.4% | dentro de 10%  49.0% | x PSA do app +0.1312 +- 0.0089
+sondas bayes, meia faixa x0.6 a do app:
+  leitura dif                                  perda 0.6276% | erro 20.1% | dentro de 10%  45.9% | x PSA do app +0.2509 +- 0.0097
+  leitura nivel                                perda 0.6001% | erro 19.7% | dentro de 10%  46.7% | x PSA do app +0.2234 +- 0.0090
+sondas bayes, meia faixa x0.8 a do app:
+  leitura dif                                  perda 0.5311% | erro 18.8% | dentro de 10%  46.5% | x PSA do app +0.1544 +- 0.0077
+  leitura nivel                                perda 0.5396% | erro 19.0% | dentro de 10%  46.0% | x PSA do app +0.1629 +- 0.0083
+sondas bayes, meia faixa x1.0 a do app:
+  leitura dif                                  perda 0.5307% | erro 18.4% | dentro de 10%  47.0% | x PSA do app +0.1540 +- 0.0086
+  leitura nivel                                perda 0.5385% | erro 18.7% | dentro de 10%  46.5% | x PSA do app +0.1618 +- 0.0091
+sondas bayes, meia faixa x1.25 a do app:
+  leitura dif                                  perda 0.5718% | erro 18.2% | dentro de 10%  47.9% | x PSA do app +0.1951 +- 0.0107
+  leitura nivel                                perda 0.5750% | erro 18.3% | dentro de 10%  48.0% | x PSA do app +0.1983 +- 0.0111
+sondas bayes, meia faixa = 1.0 x desvio da chance:
+  leitura dif                                  perda 1.1731% | erro 20.5% | dentro de 10%  43.6% | x PSA do app +0.7964 +- 0.3810
+  leitura nivel                                perda 0.7510% | erro 20.0% | dentro de 10%  43.8% | x PSA do app +0.3743 +- 0.0188
+sondas bayes, meia faixa = 1.5 x desvio da chance:
+  leitura dif                                  perda 1.0496% | erro 19.3% | dentro de 10%  45.6% | x PSA do app +0.6729 +- 0.3810
+  leitura nivel                                perda 0.6795% | erro 19.5% | dentro de 10%  44.3% | x PSA do app +0.3028 +- 0.0186
+sondas bayes, meia faixa = 2.5 x desvio da chance:
+  leitura dif                                  perda 1.0255% | erro 20.2% | dentro de 10%  41.3% | x PSA do app +0.6488 +- 0.2957
+  leitura nivel                                perda 0.6930% | erro 20.4% | dentro de 10%  42.5% | x PSA do app +0.3163 +- 0.0185
