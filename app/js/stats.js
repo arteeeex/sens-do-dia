@@ -381,6 +381,7 @@
         for (const d of b.duelos) {
           if (d.adapt || d.slot < 0 || d.invalido || d.t == null) continue;
           const m = ys[b.lado];
+          if (!m) continue;      // sens do meio (busca aberta): so as pontas entram nos pares
           if (!m.has(d.slot)) m.set(d.slot, []);
           m.get(d.slot).push(Math.log(tempoLimitado(d.t)));
         }

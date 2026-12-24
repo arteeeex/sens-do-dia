@@ -1,6 +1,6 @@
 # Sens do Dia
 
-Achador da sensibilidade do dia no CS2. O app joga um PSA (duas sens nas pontas de uma faixa, A B B A, a faixa afinando aos poucos) com alvos tirados de duelos reais das demos, cada situação com o peso que ela tem em decidir duelo, e dá a sens com que tu mata mais rápido hoje.
+Achador da sensibilidade do dia no CS2. O app acha a sens do zero: testa sens bem diferentes, lê a curva inteira do teu tempo por sens e vai jogando em volta do melhor ponto (também tem um modo PSA para afinar a sens que tu já usa). Usa alvos tirados de duelos reais das demos, cada situação com o peso que ela tem em decidir duelo, e dá a sens com que tu mata mais rápido hoje.
 
 ## Como usar
 
@@ -10,7 +10,7 @@ Achador da sensibilidade do dia no CS2. O app joga um PSA (duas sens nas pontas 
 1. Nesta página, botão verde **Code** → **Download ZIP**, e extrai a pasta onde quiser.
 2. Dois cliques em `Abrir Sens do Dia.cmd` (abre no Brave se tiver; senão no navegador padrão). Também dá para abrir `app/index.html` direto no Chrome ou no Edge.
 
-Tem que ser navegador **Chromium** (Chrome, Edge ou Brave): é ele que libera o movimento cru do mouse. Na tela inicial: DPI do mouse, a tua sens de hoje, o formato da imagem do CS2 e a duração do teste; depois **Começar**. No fim aparece a sens do dia e o comando `sensitivity` para copiar no console.
+Tem que ser navegador **Chromium** (Chrome, Edge ou Brave): é ele que libera o movimento cru do mouse. Na tela inicial: DPI do mouse, o formato da imagem do CS2 e a duração do teste; depois **Começar**. No fim aparece a sens do dia e o comando `sensitivity` para copiar no console.
 
 ## Para o teste ficar com o TEU jogo
 

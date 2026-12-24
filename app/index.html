@@ -62,7 +62,7 @@
 
 <div id="inicio" class="pagina">
   <h1>Sens do Dia</h1>
-  <p class="fraco">Tu joga uns 20 minutos e o app acha a sens com que tu mais rende hoje, mesmo que tu não faça ideia de qual é: ele procura de 300 a 2000 eDPI. Os pesos de cada situação vêm das tuas próprias partidas. Nada de medir mousepad.</p>
+  <p class="fraco">Tu joga uns 20 minutos e o app acha a sens com que tu mais rende hoje, mesmo que tu não faça ideia de qual é: ele testa sens bem diferentes, de baixa a muito alta, e lê a tua curva inteira. Os pesos de cada situação vêm das tuas próprias partidas. Nada de medir mousepad.</p>
 
   <div id="retomar" class="painel oculto" style="margin-top:18px">
     <h3>Teste de hoje pela metade</h3>
@@ -92,7 +92,7 @@
           <option value="afinar">Afinar a sens que eu já uso</option>
         </select>
       </div>
-      <div><label for="sens" id="sens-rotulo">Tua sens no CS2 hoje</label><input id="sens" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div id="campo-sens"><label for="sens" id="sens-rotulo">Tua sens no CS2 hoje</label><input id="sens" type="text" inputmode="decimal" autocomplete="off"></div>
       <div><label for="formato">Formato da imagem no CS2</label>
         <select id="formato" autocomplete="off">
           <option value="nativo">Nativo (do tamanho do monitor)</option>
@@ -121,7 +121,7 @@
     <p id="como-1"></p>
     <p id="como-2"></p>
     <p id="como-3"></p>
-    <p>4. Todos esses números saíram de uma <b>otimização</b>: o teste inteiro simulado com os mesmos sorteios para cada desenho (perda média de desempenho por não estar na melhor sens, com cansaço crescendo ao longo do teste e três formatos de curva). Cada duração tem os seus números exatos. Como cada rodada compara A e B no mesmo momento, aquecer ou cansar no meio do teste não vira diferença de sens.</p>
+    <p id="como-4"></p>
     <p>5. A nota é o <b>tempo até matar com a AK</b>, com o dano do CS2 conferido nas tuas demos. O boneco está de colete e capacete, como 84% dos inimigos nas tuas partidas. Cabeça mata com 1 tiro. Peito, braço e perna tiram 26–27 (4 tiros). Barriga tira 32–34 (3 tiros até uns 16 m). As partes do corpo ficam nas alturas medidas em 4.901 acertos das tuas demos. É um tiro por clique, até 10 por segundo, sem recuo. Depois de 2,5 s o duelo conta como perdido. Cada tiro guarda onde a mira estava em relação à cabeça (x, y) e a parte que pegou.</p>
     <p>6. O boneco anda o <b>caminho real</b> do inimigo daquele duelo, na velocidade de verdade. O caminho gravado acaba quando alguém morreu no jogo. Daí em diante, ele segue com o movimento real de outro inimigo das tuas demos que ainda estava vivo naquele instante e andava na velocidade mais parecida. Assim ele nunca congela.</p>
     <p class="info">Esc pausa. Entre os blocos tu pode soltar o mouse e reposicionar. Joga sério, como num duelo de verdade.</p>
@@ -154,6 +154,7 @@
 <script src="perfil.js"></script>
 <script src="boneco.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/leitura.js"></script>
 <script src="js/render.js"></script>
 <script src="js/jogo.js"></script>
 <script src="js/erros.js"></script>

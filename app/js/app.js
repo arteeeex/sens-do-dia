@@ -38,32 +38,29 @@
     '35': { extra: 'máximo', Ws: [Math.log(2.75554), Math.log(2.48992), Math.log(2.42664), Math.log(2.38932), Math.log(2.36415), Math.log(2.35), Math.log(2.34598), Math.log(2.32798), Math.log(2.31881), Math.log(2.29472), Math.log(2.28975), Math.log(2.29182), Math.log(2.27758), Math.log(2.28088), Math.log(2.25818), Math.log(2.22456)],
       ks: [0.185, 0.11, 0.085, 0.08, 0.07, 0.06, 0.0525, 0.05, 0.045, 0.0425, 0.0375, 0.035, 0.035, 0.03, 0.03, 0.03], gama: 1.5, gl0: 43,
       duelosPorRodada: [52, 29, 24, 25, 25, 24, 23, 23, 23, 23, 22, 22, 23, 23, 23, 24], adapt: 0, aquec: 0 },
-    // Modo ACHAR DO ZERO (13/12/2026, pedido dele: 'o cara nao sabe a sens dele'): a melhor sens
-    // pode estar em qualquer lugar de 300 a 2000 eDPI e o teste comeca no meio (raiz de 300 x 2000 =
-    // 774,6 eDPI), sem depender da sens que a pessoa digita. analise/otimizar_psa_largo.py, calibrado
-    // pelo teste real; ganhou da varredura + PSA (achar_do_zero.py, otimizar_zero.py) e do PSA de
-    // afinar comecando no meio em 10 de 11 ataques nas 3 duracoes (robustez_zero.py); 20 min: perda 0,368%
-    // contra 1,205%. So perde quando a melhor sens esta ate 40% da digitada: para isso fica o modo afinar.
-    // 15/12/2026: otimo local CERTIFICADO nas 3 duracoes (certificado_zero.py, dias novos, Bonferroni);
-    // z13 e z20 com as faixas certificadas (ganho de 0,02% e 0,01% relativo). Bayesiano perdeu (bayes_zero.py).
-    'z13': { zero: true, extra: '', Ws: [Math.log(6.34571), Math.log(3.61594), Math.log(2.96822), Math.log(2.63216), Math.log(2.49879), Math.log(2.42494), Math.log(2.32985), Math.log(2.28372)],
-      ks: [0.21, 0.21625, 0.15, 0.11125, 0.0975, 0.0775, 0.0775, 0.0725], gama: 1.27500, gl0: 17,
-      duelosPorRodada: [7, 14, 13, 9, 9, 7, 8, 9], adapt: 0, aquec: 0 },
-    'z20': { zero: true, extra: 'padrão', Ws: [Math.log(5.94636), Math.log(3.59955), Math.log(2.86900), Math.log(2.51925), Math.log(2.41241), Math.log(2.32072), Math.log(2.21860), Math.log(2.16383), Math.log(2.12098)],
-      ks: [0.215, 0.20937, 0.1525, 0.11687, 0.09375, 0.08062, 0.07562, 0.07062, 0.06062], gama: 1.26250, gl0: 15,
-      duelosPorRodada: [9, 18, 19, 15, 13, 12, 13, 13, 13], adapt: 0, aquec: 0 },
-    'z27': { zero: true, extra: '', Ws: [Math.log(5.13859), Math.log(3.32250), Math.log(2.72716), Math.log(2.47272), Math.log(2.37713), Math.log(2.30265), Math.log(2.21661), Math.log(2.16162), Math.log(2.13157), Math.log(2.08936), Math.log(2.06857), Math.log(2.01750)],
-      ks: [0.25043, 0.22576, 0.16183, 0.12504, 0.10575, 0.09288, 0.08574, 0.08181, 0.07216, 0.06216, 0.05466, 0.05466], gama: 1.42543, gl0: 18,
-      duelosPorRodada: [12, 21, 18, 14, 13, 13, 13, 14, 13, 12, 12, 13], adapt: 0, aquec: 0 },
+    // Modo ACHAR DO ZERO, busca aberta (nona revisao, 24/12/2026). A 1a rodada joga sens bem espalhadas (z = ln de
+    // eDPI / 1039), ida e volta; as seguintes jogam A B B A a +-g do melhor ponto da curva lida ate ali (leitura.js).
+    // Numeros de analise/aberta.py, com a curva real de 13 jogadores. O PSA largo de antes ficou em analise/.
+    // perda media em dias novos (mundo do estudo / melhor sens em qualquer lugar; PSA largo entre parenteses):
+    // 13 min 0,255 / 0,526% (0,436 / 0,698); 20 min 0,218 / 0,450% (0,383 / 0,605); 27 min 0,186 / 0,400% (0,363 / 0,565).
+    // Nenhum vizinho ganha em dias novos (certificar_aberta.py). z e g em ln; eDPI da 1a rodada = 1039 x e^z.
+    'a13': { zero: true, extra: '', aberta: { z: [-1.34759, -0.64362, 1.12489], g: [1.05, 1.01667, 0.98333, 0.95] },
+      duelosPorRodada: [9, 18, 18, 18, 18], adapt: 0, aquec: 0 },
+    'a20': { zero: true, extra: 'padrão', aberta: { z: [-1.34759, -0.54362, 0.99989], g: [1.05, 1.0, 0.95, 0.9, 0.85] },
+      duelosPorRodada: [12, 16, 19, 22, 26, 31], adapt: 0, aquec: 0 },
+    'a27': { zero: true, extra: '', aberta: { z: [-1.34759, -0.64362, 1.06239], g: [0.95, 0.93, 0.91, 0.89, 0.87, 0.85] },
+      duelosPorRodada: [19, 22, 24, 25, 26, 27, 29], adapt: 0, aquec: 0 },
   };
   const DURACAO_PADRAO = '12';
-  const DURACAO_PADRAO_ZERO = 'z20';
+  const DURACAO_PADRAO_ZERO = 'a20';
   const EDPI_LO = 300, EDPI_HI = 2000;
+  const EDPI_REF = Leitura.REF, Z_LO = Math.log(270 / EDPI_REF), Z_HI = Math.log(4300 / EDPI_REF);   // limites das sondas
   const EDPI_MEIO = Math.sqrt(EDPI_LO * EDPI_HI);   // 774,6 eDPI: onde o modo achar do zero comeca
   function protoDe(chave) {
     const d = DURACOES[chave] || DURACOES[DURACAO_PADRAO];
     const p = Object.assign({ chave: DURACOES[chave] ? chave : DURACAO_PADRAO }, d);
     p.duelosPorRodada = d.duelosPorRodada.slice();
+    if (d.aberta) p.aberta = { z: d.aberta.z.slice(), g: d.aberta.g.slice() };
     if (d.Ws) { p.Ws = d.Ws.slice(); p.ks = d.ks.slice(); p.W0 = d.Ws[0]; p.k = d.ks[0]; }
     if (RAPIDO) {   // so para testar o app: mesmas regras, poucos alvos
       p.duelosPorRodada = p.duelosPorRodada.map((n) => Math.max(2, Math.round(n / 6)));
@@ -72,7 +69,8 @@
     }
     p.duelosExtra = p.duelosPorRodada[p.duelosPorRodada.length - 1];   // rodada extra = tamanho da ultima
     p.rodadas = p.duelosPorRodada.length;
-    p.deck = Math.max(...p.duelosPorRodada);                            // todo bloco cabe no deck
+    // todo bloco cabe no deck; na busca aberta o deck tem situacoes novas para cada rodada
+    p.deck = p.aberta ? p.duelosPorRodada.reduce((a, b) => a + b, 0) : Math.max(...p.duelosPorRodada);
     return p;
   }
   let PROTO = protoDe(DURACAO_PADRAO);
@@ -81,8 +79,13 @@
   // + 0,45 s de espera. Antes era 1,05 s (suposto): o desenho chamado "8 minutos" levava ~13,4.
   // A chave de cada duracao (8, 12, ...) e o nome do desenho otimizado; o que aparece e o tempo real.
   const SEG_POR_ALVO = 2.015;
-  const minutosPrevistos = (ns, adapt, aquec) => ((aquec + ns.reduce((s, n) => s + 4 * (n + adapt), 0)) * SEG_POR_ALVO + ns.length * 4 * 6) / 60;
-  const nomeDuracao = (d) => `uns ${Math.round(minutosPrevistos(d.duelosPorRodada, d.adapt, d.aquec))} minutos${d.extra ? ' (' + d.extra + ')' : ''}`;
+  // b1 = blocos da 1a rodada (4 no PSA; 2 x sens espalhadas na busca aberta)
+  const minutosPrevistos = (ns, adapt, aquec, b1 = 4) => {
+    const bl = ns.map((_, i) => (i === 0 ? b1 : 4));
+    return ((aquec + ns.reduce((s, n, i) => s + bl[i] * (n + adapt), 0)) * SEG_POR_ALVO + bl.reduce((a, b) => a + b, 0) * 6) / 60;
+  };
+  const blocos1 = (d) => (d.aberta ? 2 * d.aberta.z.length : 4);
+  const nomeDuracao = (d) => `uns ${Math.round(minutosPrevistos(d.duelosPorRodada, d.adapt, d.aquec, blocos1(d)))} minutos${d.extra ? ' (' + d.extra + ')' : ''}`;
   // regras de uma sessao (testes antigos nao tinham isso gravado: valem as regras da epoca)
   const psaDa = (s) => s.psa || { W0: LN3, k: 0.25, rho: 0.5, gama: 1 };
   // faixa (largura em ln) da rodada n: forma livre (uma por rodada, quarta revisao; a rodada extra
@@ -223,7 +226,7 @@
     // aquecimento so existe se o protocolo tiver alvos para ele (o otimo exato de 12 min e 0)
     const blocos = PROTO.aquec > 0 ? [{ tipo: 'aquec', x: 0, plano: mistura(PROTO.aquec, r, deck), duelos: [], feito: false }] : [];
     const s = { id: semente, data: hoje(), sens0: cfg.sens, dpi: cfg.dpi, formato: cfg.formato, versao: 'psa',
-      psa: PROTO.Ws ? { W0: PROTO.Ws[0], k: PROTO.ks[0], Ws: PROTO.Ws.slice(), ks: PROTO.ks.slice(), gama: PROTO.gama, gl0: PROTO.gl0 }
+      psa: PROTO.aberta ? { aberta: { z: PROTO.aberta.z.slice(), g: PROTO.aberta.g.slice() } } : PROTO.Ws ? { W0: PROTO.Ws[0], k: PROTO.ks[0], Ws: PROTO.Ws.slice(), ks: PROTO.ks.slice(), gama: PROTO.gama, gl0: PROTO.gl0 }
         : { W0: PROTO.W0, k: PROTO.k, rho: PROTO.rho, gama: PROTO.gama, gl0: PROTO.gl0 },
       protocolo: { duelosPorRodada: PROTO.duelosPorRodada.slice(), duelosExtra: PROTO.duelosExtra, adapt: PROTO.adapt },
       deck, blocos, rodadas: [], rodadasAlvo: PROTO.rodadas, atual: 0, feito: false, semRaw: false, inicio: Date.now() };
@@ -235,6 +238,7 @@
   // Sondas nas duas pontas (A = de baixo, B = de cima); ordem A B B A nas rodadas impares e
   // B A A B nas pares, para o custo de trocar de sens nao virar evidencia.
   function planejarRodada(s) {
+    if (s.psa && s.psa.aberta) { planejarAberta(s); return; }
     const psa = psaDa(s), proto = protocoloDa(s);
     let centro = 0, W = faixaDa(psa, 1, null);
     if (s.rodadas.length) {
@@ -259,13 +263,45 @@
     s.rodadas.push({ n, centro, W, duelos: slots.length, blocos: idx });
   }
 
+  // Busca aberta: 1a rodada = sens espalhadas, ida e volta, com os mesmos alvos em todas; depois A B B A
+  // (B A A B nas pares) a +-g do melhor ponto da curva ate ali. Rodada extra repete o ultimo g.
+  function planejarAberta(s) {
+    const ab = s.psa.aberta, proto = protocoloDa(s), n = s.rodadas.length + 1;
+    const base = Math.log(s.sens0 * s.dpi / EDPI_REF), lim = (z) => Math.min(Z_HI, Math.max(Z_LO, z)) - base;
+    const r = Stats.rng((s.id ^ Math.imul(0x9e3779b9, n)) >>> 0);
+    let ordem, centro = 0, W;
+    if (n === 1) {
+      const xs = ab.z.map(lim), nome = (i) => (i === 0 ? 'A' : i === xs.length - 1 ? 'B' : 'M' + i);
+      const ida = xs.map((x, i) => [nome(i), x]);
+      ordem = ida.concat(ida.slice().reverse());
+      W = xs[xs.length - 1] - xs[0]; centro = (xs[xs.length - 1] + xs[0]) / 2;
+    } else {
+      centro = Leitura.centro(s, pesos);
+      const g = ab.g[Math.min(n - 2, ab.g.length - 1)], a = ['A', lim(centro + base - g)], b = ['B', lim(centro + base + g)];
+      W = b[1] - a[1];
+      ordem = n % 2 === 0 ? [a, b, b, a] : [b, a, a, b];
+    }
+    // situacoes que ainda nao sairam hoje (na rodada extra, quando acabam, volta o deck inteiro)
+    const nAlvos = proto.duelosPorRodada[n - 1] || proto.duelosExtra, usados = new Set();
+    for (const q of s.rodadas) for (const it of s.blocos[q.blocos[0]].plano) usados.add(it.slot);
+    let livres = s.deck.map((_, i) => i).filter((i) => !usados.has(i));
+    if (livres.length < nAlvos) livres = s.deck.map((_, i) => i);
+    const slots = subdeck(livres.map((i) => s.deck[i]), nAlvos, r).map((i) => livres[i]), espelhos = {}, idx = [];
+    for (const slot of slots) espelhos[slot] = r() < 0.5 ? 1 : -1;
+    for (const [lado, x] of ordem) {
+      idx.push(s.blocos.length);
+      s.blocos.push(blocoMedida(+x.toFixed(5), lado, n, s.deck, slots, espelhos, proto.adapt, r));
+    }
+    s.rodadas.push({ n, centro, W, duelos: slots.length, blocos: idx });
+  }
+
   // Mais uma rodada no mesmo dia: afina mais a faixa, sem misturar dias.
   function estender(s) {
     s.rodadasAlvo += 1;
     s.feito = false;
   }
 
-  const totalMedidos = (s) => s.rodadasAlvo * 4;
+  const totalMedidos = (s) => (s.psa && s.psa.aberta ? 2 * s.psa.aberta.z.length + 4 * (s.rodadasAlvo - 1) : s.rodadasAlvo * 4);
 
   // ---------- tela inicial ----------
   function lerCfg() {
@@ -284,6 +320,17 @@
 
   // texto "Como funciona" escrito a partir dos numeros da duracao escolhida
   function explicarProtocolo() {
+    if (PROTO.aberta) {
+      const ab = PROTO.aberta, e = (z) => Math.round(EDPI_REF * Math.exp(z));
+      $('como-1').innerHTML = '1. <b>Não importa a sens que tu usa.</b> O teste não pergunta e não parte dela.';
+      $('como-2').innerHTML = `2. <b>Rodada 1: sens bem diferentes.</b> Tu joga ${ab.z.map(e).join(', ')} eDPI, ida e volta, com os mesmos alvos em todas. ` +
+        `<b>Rodadas 2 a ${PROTO.rodadas}: em volta da melhor até ali.</b> O app lê a curva inteira (tempo por sens), acha o ponto mais rápido e joga uma sens bem abaixo e outra bem acima dele (÷ e ×${num(Math.exp(ab.g[0]), 2)} na rodada 2, ÷ e ×${num(Math.exp(ab.g[ab.g.length - 1]), 2)} na última), na ordem A B B A. ` +
+        'As sens ficam longe uma da outra o teste todo de propósito: perto da melhor, a diferença é menor que o ruído, e fechar muito as sondas deixou o resultado pior na simulação. O que afina rápido é a resposta.';
+      $('como-3').innerHTML = `3. Dentro de uma rodada, todos os blocos repetem as <b>mesmas situações</b> das tuas partidas, na proporção do peso, embaralhadas. Alvos por bloco: <b>${PROTO.duelosPorRodada.join(', ')}</b>. Todos contam.`;
+      $('como-4').innerHTML = '4. O formato saiu de uma <b>simulação com a curva real de 13 jogadores</b> (estudo da NVIDIA, 7 sens cada) e com curvas inventadas de propósito para derrubar o método. No fim o app diz também o quanto a resposta é firme: se a sens pouco mudou o teu tempo hoje, ele avisa em vez de inventar certeza.';
+      return;
+    }
+    $('como-4').innerHTML = '4. Todos esses números saíram de uma <b>otimização</b>: o teste inteiro simulado com os mesmos sorteios para cada desenho (perda média de desempenho por não estar na melhor sens, com cansaço crescendo ao longo do teste e três formatos de curva). Cada duração tem os seus números exatos. Como cada rodada compara A e B no mesmo momento, aquecer ou cansar no meio do teste não vira diferença de sens.';
     const m = Math.exp(PROTO.W0 / 2);
     const faixas = listaFaixas(PROTO, PROTO.rodadas);
     $('como-1').innerHTML = PROTO.aquec > 0
@@ -307,11 +354,15 @@
     const c = lerCfg();
     PROTO = protoDe(c.duracao);
     explicarProtocolo();
-    $('tempo-info').textContent = `Leva uns ${Math.round(minutosPrevistos(PROTO.duelosPorRodada, PROTO.adapt, PROTO.aquec))} minutos: ` +
+    $('tempo-info').textContent = `Leva uns ${Math.round(minutosPrevistos(PROTO.duelosPorRodada, PROTO.adapt, PROTO.aquec, blocos1(PROTO)))} minutos: ` +
       `${PROTO.aquec ? PROTO.aquec + ' de aquecimento e ' : ''}${PROTO.rodadas} rodadas com ${PROTO.duelosPorRodada.join(', ')} alvos por bloco.`;
-    $('sens').disabled = c.modo === 'zero';
-    $('sens-rotulo').textContent = c.modo === 'zero' ? 'Tua sens (não usa neste modo)' : 'Tua sens no CS2 hoje';
+    $('campo-sens').classList.toggle('oculto', c.modo === 'zero');   // achar do zero nao usa a sens digitada
     const st = c.sensTeste;
+    if (PROTO.aberta) {
+      $('setup-info').textContent = !c.ok ? 'Confere o DPI.' : `Acha a tua sens do zero, sem depender da que tu usa. Vai testar sens de ${fmt3(EDPI_REF * Math.exp(PROTO.aberta.z[0]) / c.dpi)} a ${fmt3(EDPI_REF * Math.exp(PROTO.aberta.z[PROTO.aberta.z.length - 1]) / c.dpi)} no teu DPI. Algumas vão parecer absurdas: é assim que a curva aparece.`;
+      $('btn-comecar').disabled = !c.ok;
+      return;
+    }
     $('setup-info').textContent = !c.ok ? (c.modo === 'zero' ? 'Confere o DPI.' : 'Confere o DPI e a sens.')
       : (c.modo === 'zero'
         ? `Procura em toda a faixa de ${EDPI_LO} a ${EDPI_HI} eDPI (sens ${fmt3(EDPI_LO / c.dpi)} a ${fmt3(EDPI_HI / c.dpi)} no teu DPI), sem depender da sens que tu usa. Começa no meio (${fmt3(st)}, ${num(cm360(st, c.dpi), 1)} cm/360). `
@@ -479,6 +530,10 @@
   }
 
   function resumoParaSalvar(s) {
+    if (s.psa && s.psa.aberta) {
+      const l = Leitura.completa(s, pesos), sv = (x) => s.sens0 * Math.exp(x);
+      return { id: s.id, data: s.data, sens0: s.sens0, dpi: s.dpi, rodadas: s.rodadas.length, sensDia: sv(l.x), ic: l.ic95.map(sv), ic80: l.ic80.map(sv), igual: l.igual.map(sv), metodo: 'aberta' };
+    }
     const cam = Stats.caminho(s, pesos);
     return { id: s.id, data: s.data, sens0: s.sens0, dpi: s.dpi, rodadas: cam.rodadas.length,
       sensDia: s.sens0 * Math.exp(cam.final), ic: cam.faixa.map((x) => s.sens0 * Math.exp(x)), andou: cam.andou };
@@ -625,6 +680,57 @@
     return g + '</svg>';
   }
 
+  // ---------- resultado da busca aberta ----------
+  function firmeza(lei) {
+    const l = Math.exp(lei.ic80[1] - lei.ic80[0]);
+    return l <= 1.4 ? 'firme' : l <= 1.9 ? 'razoável' : 'aberta';
+  }
+  function textoLeitura(s, lei) {
+    const sv = (x) => fmt3(s.sens0 * Math.exp(x)), f = firmeza(lei);
+    return (f === 'firme' ? '<b>Resposta firme.</b> ' : f === 'razoável' ? '<b>Resposta razoável.</b> ' : '<b>Ainda não dá para cravar.</b> Joga mais uma rodada para fechar a faixa. ') +
+      `De <b>${sv(lei.igual[0])}</b> a <b>${sv(lei.igual[1])}</b> tu rende praticamente igual (até 0,5% de tempo a mais na conta).`;
+  }
+  function graficoLeitura(s, lei) {
+    const W = 900, H = 340, m = { l: 60, r: 18, t: 18, b: 50 }, G = lei.grade, base = Math.log(s.sens0 * s.dpi / EDPI_REF);
+    const zs = lei.obs.map((o) => o.z), lo = Math.min(...zs, lei.aj.z) - 0.08, hi = Math.max(...zs, lei.aj.z) + 0.08;
+    const cur = (z) => Leitura.bas(z).reduce((a, v, i) => a + v * lei.aj.media[i], 0), f0 = cur(lei.aj.z);
+    // cada sens de cada rodada: media dos blocos, sem o desvio comum da rodada
+    const pts = [];
+    for (const n of new Set(lei.obs.map((o) => o.rod))) {
+      const os = lei.obs.filter((o) => o.rod === n), d = os.reduce((a, o) => a + o.y - cur(o.z), 0) / os.length;
+      for (const z of new Set(os.map((o) => o.z))) { const q = os.filter((o) => o.z === z); pts.push({ z, n, p: 100 * (Math.exp(q.reduce((a, o) => a + o.y, 0) / q.length - d - f0) - 1) }); }
+    }
+    const idx = G.map((z, i) => i).filter((i) => G[i] >= lo && G[i] <= hi), D = lei.inc.dif;
+    const ys = pts.map((p) => p.p).concat(idx.flatMap((i) => [100 * D[i].lo, 100 * D[i].hi]));
+    let a = Math.min(...ys, 0), b = Math.max(...ys); const pad = (b - a) * 0.08 + 0.5; a -= pad; b += pad;
+    const X = (z) => m.l + (z - lo) / (hi - lo) * (W - m.l - m.r), Y = (y) => m.t + (b - y) / (b - a) * (H - m.t - m.b);
+    let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Tempo até matar por sens">`;
+    const zz = [lei.igual[0] + base, lei.igual[1] + base].map((z) => Math.min(hi, Math.max(lo, z)));
+    g += `<rect x="${X(zz[0])}" y="${m.t}" width="${Math.max(2, X(zz[1]) - X(zz[0]))}" height="${H - m.t - m.b}" fill="rgba(123,211,137,0.12)"/>`;
+    const passo = [1, 2, 5, 10, 20, 50].find((p) => (b - a) / p <= 7) || 100;
+    for (let y = Math.ceil(a / passo) * passo; y <= b; y += passo) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="#2a2f3a"/><text x="${m.l - 8}" y="${Y(y) + 4}" text-anchor="end">${y > 0 ? '+' : ''}${y}%</text>`;
+    g += `<polygon fill="rgba(106,169,255,0.16)" points="${idx.map((i) => `${X(G[i]).toFixed(1)},${Y(100 * D[i].hi).toFixed(1)}`).concat(idx.slice().reverse().map((i) => `${X(G[i]).toFixed(1)},${Y(100 * D[i].lo).toFixed(1)}`)).join(' ')}"/>`;
+    g += `<polyline fill="none" stroke="#6aa9ff" stroke-width="2.5" points="${idx.map((i) => `${X(G[i]).toFixed(1)},${Y(100 * (Math.exp(cur(G[i]) - f0) - 1)).toFixed(1)}`).join(' ')}"/>`;
+    for (const p of pts) g += `<circle cx="${X(p.z)}" cy="${Y(p.p)}" r="5" fill="#e7e9ec"><title>Rodada ${p.n}: sens ${fmt3(EDPI_REF * Math.exp(p.z) / s.dpi)}</title></circle>`;
+    g += `<line x1="${X(lei.aj.z)}" x2="${X(lei.aj.z)}" y1="${m.t}" y2="${H - m.b}" stroke="#7bd389" stroke-width="2"/><text x="${X(lei.aj.z)}" y="${m.t + 12}" dx="6" style="fill:#7bd389;font-weight:700">${fmt3(EDPI_REF * Math.exp(lei.aj.z) / s.dpi)}</text>`;
+    for (const e of [300, 500, 800, 1200, 2000, 3000, 4200]) { const z = Math.log(e / EDPI_REF); if (z > lo && z < hi) g += `<text x="${X(z)}" y="${H - m.b + 18}" text-anchor="middle">${fmt3(e / s.dpi)}</text>`; }
+    return g + `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle">sens (no teu DPI) · altura = quanto demora a mais para matar</text></svg>`;
+  }
+  function htmlLeitura(s, lei) {
+    const sv = (z) => fmt3(EDPI_REF * Math.exp(z) / s.dpi);
+    let tr = '<tr><th>Rodada</th><th>Sens jogadas</th><th class="num">Tempo em cada uma</th><th class="num">Alvos por bloco</th></tr>';
+    for (const r of s.rodadas) {
+      const os = lei.obs.filter((o) => o.rod === r.n), zs = [...new Set(os.map((o) => o.z))].sort((a, b) => a - b);
+      const tm = zs.map((z) => { const q = os.filter((o) => o.z === z); return Math.exp(q.reduce((a, o) => a + o.y, 0) / q.length); }), mn = Math.min(...tm);
+      tr += `<tr><td>${r.n}</td><td>${zs.map(sv).join(' · ')}</td><td class="num">${tm.map((t) => (t === mn ? `<b>${num(t * 1000, 0)}</b>` : num(t * 1000, 0))).join(' · ')} ms</td><td class="num">${r.duelos}</td></tr>`;
+    }
+    return `<h2>A tua curva de hoje</h2>
+      <div class="painel">${graficoLeitura(s, lei)}
+        <p class="info">Cada ponto é uma sens que tu jogou numa rodada. A linha azul é a curva que melhor explica todos eles; a sombra pega 8 em cada 10 curvas possíveis. Linha verde = sens do dia; faixa verde = onde tu rende praticamente igual.</p></div>
+      <div class="painel" style="margin-top:12px;overflow-x:auto"><table>${tr}</table>
+        <p class="info" style="margin-top:8px">Tempo médio até matar, com o peso de cada situação; a mais rápida da rodada em negrito. Compara só dentro da mesma rodada: cada rodada tem alvos próprios. A curva parte do formato medido em 13 jogadores (estudo da NVIDIA) e o teu teste corrige. Quanto menos o teste mostra, mais a resposta fica perto do meio deles (uns 1039 eDPI, 40 cm/360). Ruído medido hoje: ${num(100 * lei.aj.sigma, 0)}% por alvo.</p></div>`;
+  }
+
   function mostrarResultado(s) {
     mostrar('resultado');
     const el = $('resultado');
@@ -636,13 +742,14 @@
       $('btn-voltar').onclick = () => location.reload();
       return;
     }
-    const cam = psa ? Stats.caminho(s, pesos) : null;
-    const xDia = psa ? cam.final : res.xhat;
-    const faixaX = psa ? cam.faixa : res.ic;
+    const lei = s.psa && s.psa.aberta ? Leitura.completa(s, pesos) : null;     // busca aberta: a curva inteira
+    const cam = psa && !lei ? Stats.caminho(s, pesos) : null;
+    const xDia = lei ? lei.x : psa ? cam.final : res.xhat;
+    const faixaX = lei ? lei.ic80 : psa ? cam.faixa : res.ic;
     const sensDia = s.sens0 * Math.exp(xDia);
     const ic = faixaX.map((x) => s.sens0 * Math.exp(x));
     const andouPct = Math.exp(xDia) - 1;
-    const ganhoTxt = psa
+    const ganhoTxt = lei ? textoLeitura(s, lei) : psa
       ? (cam.andou
         ? `Andou <b>${andouPct > 0 ? '+' : ''}${pct(andouPct)}</b> desde ${s.modo === 'zero' ? 'o meio da faixa' : 'a tua sens de partida'} (${fmt3(s.sens0)}), mais do que o puro acaso consegue mover o centro (±${pct(Math.exp(1.96 * cam.sigmaCaminho) - 1, 0)}).`
         : `Andou ${andouPct > 0 ? '+' : ''}${pct(andouPct)} desde ${s.modo === 'zero' ? 'o meio da faixa' : 'a tua sens de partida'} (${fmt3(s.sens0)}), dentro do que o puro acaso consegue mover o centro (±${pct(Math.exp(1.96 * cam.sigmaCaminho) - 1, 0)}): ${s.modo === 'zero' ? 'hoje o meio da faixa rende igual.' : 'hoje a tua sens de partida rende igual.'}`)
@@ -651,7 +758,8 @@
       + (estadoSalvar === 'enxuto' ? '<div class="aviso">O navegador ficou sem espaço: o teste foi salvo sem a trajetória da mira quadro a quadro (a sens do dia não muda). Exporta o JSON agora para guardar tudo.</div>' : '')
       + (estadoSalvar === 'falhou' ? '<div class="aviso">Não deu para salvar este teste no navegador. Exporta o JSON agora, senão ele some quando fechar a página.</div>' : '');
     let rodadasHtml = '';
-    if (psa) {
+    if (lei) rodadasHtml = htmlLeitura(s, lei);
+    else if (psa) {
       let tr = `<tr><th>Rodada</th><th class="num">A (sens)</th><th class="num">B (sens)</th><th class="num">Tempo A</th><th class="num">Tempo B</th>
         <th class="num">Diferença</th><th class="num">MDE</th><th class="num">Força</th><th>Veredito</th><th class="num">Centro</th></tr>`;
       for (const r of cam.rodadas) {
@@ -724,8 +832,8 @@
         <div class="grade g2" style="align-items:center">
           <div>
             <div class="grande">${fmt3(sensDia)}</div>
-            <p class="fraco" style="margin-top:8px">cm/360: ${num(cm360(sensDia, s.dpi), 1)} · eDPI: ${Math.round(sensDia * s.dpi)}${psa ? ` · ${cam.rodadas.length} rodadas` : ''}</p>
-            <p>${psa ? 'Ruído do método (95%)' : 'Faixa de 95%'}: <b>${fmt3(ic[0])}</b> a <b>${fmt3(ic[1])}</b></p>
+            <p class="fraco" style="margin-top:8px">cm/360: ${num(cm360(sensDia, s.dpi), 1)} · eDPI: ${Math.round(sensDia * s.dpi)}${psa ? ` · ${s.rodadas.length} rodadas` : ''}</p>
+            <p>${lei ? 'Mais ou menos 8 chances em 10 de a melhor estar entre' : psa ? 'Ruído do método (95%):' : 'Faixa de 95%:'} <b>${fmt3(ic[0])}</b> ${lei ? 'e' : 'a'} <b>${fmt3(ic[1])}</b></p>
           </div>
           <div>
             <p>No console do CS2:</p>
@@ -750,7 +858,7 @@
         <p class="info" style="margin-top:8px">Flick = o movimento principal até a primeira parada ou volta da mira, nos duelos que começam a mais de 2 cabeças. "Na cabeça" = a mira parou dentro da hitbox; "passou" = parou além dela (mais de 1 cabeça); "curto" = parou antes. Correções = novos movimentos depois do flick. Os tempos são medianas.</p></div>
       <div class="painel" style="margin-top:22px">
         <h3>Quer afinar mais?</h3>
-        <p>Mais uma rodada (4 blocos de ${protocoloDa(s).duelosExtra} alvos, uns ${num(minutosPrevistos([protocoloDa(s).duelosExtra], protocoloDa(s).adapt, 0), 1)} minutos): as duas pontas de uma faixa ${psaDa(s).Ws ? 'do mesmo tamanho da última' : num(psaDa(s).rho, 3) + ' vezes a última'}, em volta de ${fmt3(sensDia)}. O resultado continua sendo só de hoje.</p>
+        <p>Mais uma rodada (4 blocos de ${protocoloDa(s).duelosExtra} alvos, uns ${num(minutosPrevistos([protocoloDa(s).duelosExtra], protocoloDa(s).adapt, 0), 1)} minutos): ${lei ? 'uma sens bem abaixo e outra bem acima' : 'as duas pontas de uma faixa ' + (psaDa(s).Ws ? 'do mesmo tamanho da última' : num(psaDa(s).rho, 3) + ' vezes a última')}, em volta de ${fmt3(sensDia)}. O resultado continua sendo só de hoje.</p>
         <div class="linha-botoes"><button id="btn-estender"${psa ? '' : ' disabled'}>Jogar mais uma rodada</button></div>
       </div>
       <div class="linha-botoes">
@@ -814,20 +922,21 @@
     return { s, verdade: num_ / den };
   }
 
+  const finalDe = (s) => { if (!(s.psa && s.psa.aberta)) return Stats.caminho(s, pesos); const l = Leitura.completa(s, pesos, 800); return { final: l.x, faixa: l.ic95 }; };
   function rodarSimulacao() {
-    // ?duracao=z20 escolhe o desenho (padrao: 12); ?largo sorteia a melhor sens de 300 a 2000 eDPI em volta do meio
+    // ?duracao=a20 escolhe o desenho (padrao: 12); ?largo sorteia a melhor sens de 300 a 2000 eDPI em volta do meio
     if (url.has('duracao')) PROTO = protoDe(url.get('duracao'));
     const meiaLargura = url.has('largo') ? Math.log(EDPI_HI / EDPI_LO) / 2 : 0.4;
     if (url.has('sim')) {
       const x = parseFloat(url.get('sim')) || 0;
       const { s, verdade } = simularSessao({ x, desloc: { virada: 0.3, rapido: 0.2, fino: -0.1 } }, 99);
-      const cam = Stats.caminho(s, pesos);
+      const cam = finalDe(s);
       console.log('simulacao: verdade', verdade, 'estimado', cam.final, 'faixa', cam.faixa);
       s.resultado = resumoParaSalvar(s);
       mostrarResultado(s);
       const nota = document.createElement('div');
       nota.className = 'aviso';
-      nota.textContent = `SIMULAÇÃO: melhor de verdade em sens ${fmt3(0.5 * Math.exp(verdade))}; o PSA parou em ${fmt3(0.5 * Math.exp(cam.final))}; ruído do método ${fmt3(0.5 * Math.exp(cam.faixa[0]))} a ${fmt3(0.5 * Math.exp(cam.faixa[1]))}.`;
+      nota.textContent = `SIMULAÇÃO: melhor de verdade em sens ${fmt3(0.5 * Math.exp(verdade))}; o app parou em ${fmt3(0.5 * Math.exp(cam.final))}; ruído do método ${fmt3(0.5 * Math.exp(cam.faixa[0]))} a ${fmt3(0.5 * Math.exp(cam.faixa[1]))}.`;
       $('resultado').prepend(nota);
       return true;
     }
@@ -842,7 +951,7 @@
         for (let k = 0; k < 5 && feitos < N; k++, feitos++) {
           const x = (r() - 0.5) * 2 * meiaLargura;
           const { s, verdade } = simularSessao({ x, desloc: { virada: 0.3, rapido: 0.2, fino: -0.1 } }, 1000 + feitos);
-          const cam = Stats.caminho(s, pesos);
+          const cam = finalDe(s);
           if (verdade >= cam.faixa[0] && verdade <= cam.faixa[1]) pega++;
           erros.push(cam.final - verdade);
           larg.push(cam.faixa[1] - cam.faixa[0]);

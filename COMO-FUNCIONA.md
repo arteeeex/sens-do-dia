@@ -1,6 +1,6 @@
 # Sens do Dia — como funciona
 
-Versão de 01/11/2026. Tu joga uns 12 minutos e o app acha, com um **PSA afinando**, a sens com que tu mata mais rápido **hoje**. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
+Versão de 24/12/2026. Tu joga uns 20 minutos e o app acha, **do zero**, a sens com que tu mata mais rápido **hoje**: testa sens bem diferentes e lê a tua curva inteira (nona revisão, no fim da seção 8). O modo de afinar a sens que tu já usa continua no **PSA** das seções 3 a 5. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
 
 **Convenção:** sens com ponto (`0.500`), como no console do CS2. O resto com vírgula.
 
@@ -9,7 +9,7 @@ Versão de 01/11/2026. Tu joga uns 12 minutos e o app acha, com um **PSA afinand
 ## 1. Como usar
 
 1. Dois cliques em **`Abrir Sens do Dia.cmd`** (abre no Brave; precisa de navegador Chromium para o raw input do mouse).
-2. Escolhe **o que tu quer**: **achar a sens do zero** (padrão: procura de 300 a 2000 eDPI e não usa a sens que tu digita; seção 8, sétima revisão) ou **afinar a sens que tu já usa**. Confere o DPI, a tua sens de hoje (só no modo afinar), o formato da imagem do CS2 (nativo, 4:3 esticado etc.) e a **duração** (8, 12, 16, 20, 25 ou 35 min; padrão 12). Cada duração tem os seus números exatos (seção 5): mais tempo = sens um pouco mais certa.
+2. Escolhe **o que tu quer**: **achar a sens do zero** (padrão: não pergunta a tua sens; seção 8, nona revisão) ou **afinar a sens que tu já usa**. Confere o DPI, a tua sens de hoje (só no modo afinar), o formato da imagem do CS2 (nativo, 4:3 esticado etc.) e a **duração** (8, 12, 16, 20, 25 ou 35 min; padrão 12). Cada duração tem os seus números exatos (seção 5): mais tempo = sens um pouco mais certa.
 3. **Começar.** Tela cheia, mouse travado, Esc pausa. A sens de cada bloco aparece no canto.
 4. No fim: a sens do dia, o ruído do método, a régua das rodadas e o comando `sensitivity X` para copiar.
 5. **"Jogar mais uma rodada"** afina mais (4 blocos com o tamanho da última rodada).
@@ -618,3 +618,37 @@ O de 200–3000 só compensa se mais de ~13% das pessoas tiverem a melhor sens f
 **4. Ataques no desenho certificado** (`robustez_zero.py psa_largo_20.4_cert.json`): continua ganhando em 10 de 11 cenários contra o PSA de afinar começando no meio (por exemplo, 0,368% contra 1,205% em dias novos; 0,571% contra 7,218% com a sens fora da faixa). Só perde quando a melhor sens está a até 40% do começo (0,377% contra 0,309%), o caso do modo afinar. No simulador do próprio app: cobertura 100% (200 de 200 dias) com erro típico de 7,7% (20 min) e 9,4% (13 min), sem erro no console.
 
 **Conclusão:** no mundo simulado, o PSA largo é ótimo local certificado e ganha de todos os concorrentes testados que não precisam adivinhar a forma da curva: varredura, PSA de afinar, bayesiano realista. O único que ganha dele é o oráculo, e só quando ele sabe a forma da curva; fora disso, ele perde por até 3×. O que ainda pode mudar a resposta não é outro modelo, e sim dado real: mais testes exportados para medir a forma da curva e o ruído de verdade.
+
+### Nona revisão (24/12/2026): o melhor formato do zero
+
+**O que derrubou o PSA largo.** As curvas da simulação eram supostas, só com a força medida num teste curto. Desta vez a curva veio de gente de verdade: 13 jogadores, 7 sens cada, 500 alvos por sens (Boudaoud, Spjut e Kim, [Mouse Sensitivity in First-person Targeting Tasks](https://arxiv.org/abs/2203.12050)). Os pontos saíram do gráfico vetorial do artigo (`curvas_nvidia.py`, `populacao.py`):
+- a sens pesa pouco: ln(tempo) sobe 0,07 × ln(sens ÷ melhor)². A simulação usava 0,55, quase 8 vezes mais;
+- sens baixa demais piora mais rápido que alta demais;
+- a média do grupo rende mais perto de 960 eDPI, mas cada um tem o seu ponto.
+
+Com essa curva, o PSA largo (13 min) perde 0,46% de tempo; usar 960 eDPI sem testar nada perde 0,6%. As garantias da oitava revisão ("ótimo certificado") valiam só para as curvas supostas.
+
+**O formato novo: busca aberta.** A rodada 1 joga 3 sens bem espalhadas (270 a cerca de 3000 eDPI), ida e volta, com os mesmos alvos. As seguintes jogam A B B A bem abaixo e bem acima (÷ e ×2,9 no começo, ×2,3 no fim) do melhor ponto da curva lida até ali. Cada rodada usa situações novas. Fechar as sondas perto do melhor deixou pior: ali a diferença some no ruído.
+
+**A leitura** (`app/js/leitura.js`): um polinômio de grau 4 em ln(sens), com desvio por rodada, aprendizado, cansaço e ruído do dia medido nos blocos repetidos. Parte do formato dos 13 jogadores com duas hipóteses de peso igual para o lugar da melhor sens (parecida com a deles, ou em qualquer lugar) e força livre de 0,4 a 9 vezes. A sens do dia é o ponto mais baixo da curva média, que é o que minimiza a perda esperada. O JavaScript bate com o simulador (`conferir_js.py`: 60 dias, diferença de 10⁻¹⁶).
+
+| Perda média em dias novos | Busca aberta | PSA largo |
+|---|---|---|
+| Mundo do estudo, 13 / 20 / 27 min | **0,26 / 0,22 / 0,19%** | 0,44 / 0,38 / 0,36% |
+| Melhor sens em qualquer lugar de 300 a 2000 | **0,53 / 0,45 / 0,40%** | 0,70 / 0,61 / 0,57% |
+
+**Ataques** (`ataque_aberta.py`, 16 mundos): ganha em 13 em cada duração. As derrotas são os mundos em que a sens pesa como a simulação antiga supunha (13 min: 0,80 × 0,39% e 1,06 × 0,12%); em 13 min empata com hábito forte em sens alta (0,76 × 0,75%) e em 20 e 27 min perde por pouco com a forma "reta". A primeira versão, que confiava demais na média do estudo, perdia em 7 de 15 e foi trocada por isso.
+
+**Revisão até secar** (tudo pareado, em dias que nenhuma busca viu):
+- **Vizinhos do desenho** (`certificar_aberta.py`): 21 mudanças por duração (sens, aberturas, alvos, assimetria, uma rodada a mais ou a menos, 2 ou 4 sens na primeira). Um único ganho aparente em 63, que deu zero em 20 mil dias. Quatro partidas diferentes da busca terminam no mesmo nível (`partidas.py`).
+- **Suposições da leitura** (`certificar_leitura.py`): três voltas. As duas primeiras acharam ganho de 2% na perda (força mais concentrada, curva mais lisa, inclinação partindo de 0), adotado; na terceira nada passou do corte.
+- **Par de sens calculado a cada rodada** ("knowledge gradient", [Frazier e outros, 2009](https://doi.org/10.1287/ijoc.1080.0314); `regras.py`, `decide.py`): parecia ganhar com 800 dias; em 18 mil dias empata com a leitura antiga e perde com a nova. Ficou de fora.
+- **Três sens por rodada** (baixo, meio, alto): 0,454 × 0,418%, perde.
+- **Leitura com calombos locais** (forma livre): perde.
+- **Custo de trocar de sens**: nos 3 testes reais, +7% ± 7% por ln de salto nos primeiros alvos (`troca_sens.py`), sem prova de que existe; mesmo com 30% o resultado não muda. Outras ordens da primeira rodada não ganham.
+- **Pouco tempo em cada sens**: a versão de 2023 do estudo descartou os primeiros 250 alvos de cada sens. No gráfico deles, os 50 primeiros têm uma curva uns 30% mais forte e com o fundo no mesmo lugar, então blocos curtos não desviam a resposta.
+- **Antes disso:** de 2 a 5 sens na primeira rodada, uma fase só, sondas que se fecham sozinhas (`brecha.py`), outras notas e outros limites de tempo (`sinal_por_segundo.py`: no máximo +7% de informação por segundo).
+
+**Quanto confiar.** O erro típico na sens continua grande: 26% (13 min), 24% (20) e 23% (27) no mundo do estudo. Não é defeito do formato: perto da melhor, trocar de sens quase não muda o tempo. Por isso o app mostra a faixa que rende igual e diz se a resposta é firme. A faixa de "8 em 10" pegou a melhor sens em 86 a 87% dos dias no mundo do estudo e em 66 a 69% quando ela pode estar em qualquer lugar (`calibrar.py`): nesse caso é otimista.
+
+**Limites:** o estudo usou alvos parados, um clique só e 13 pessoas; o teste daqui tem alvos andando e a AK. Os 3 testes reais exportados até agora são compatíveis com a curva do estudo, mas não bastam para provar a forma dela numa pessoa. "Melhor" aqui quer dizer o melhor entre os formatos testados nestes mundos simulados.
