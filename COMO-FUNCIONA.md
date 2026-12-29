@@ -1,6 +1,6 @@
 # Sens do Dia — como funciona
 
-Versão de 24/12/2026. Tu joga uns 20 minutos e o app acha, **do zero**, a sens com que tu mata mais rápido **hoje**: testa sens bem diferentes e lê a tua curva inteira (nona revisão, no fim da seção 8). O modo de afinar a sens que tu já usa continua no **PSA** das seções 3 a 5. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
+Versão de 29/12/2026. Tu joga uns 7 minutos e o app acha, **do zero**, a sens com que tu mata mais rápido **hoje**: testa sens bem diferentes e lê a tua curva inteira (nona e décima revisões, no fim da seção 8). O modo de afinar a sens que tu já usa continua no **PSA** das seções 3 a 5. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
 
 **Convenção:** sens com ponto (`0.500`), como no console do CS2. O resto com vírgula.
 
@@ -632,6 +632,8 @@ Com essa curva, o PSA largo (13 min) perde 0,46% de tempo; usar 960 eDPI sem tes
 
 **A leitura** (`app/js/leitura.js`): um polinômio de grau 4 em ln(sens), com desvio por rodada, aprendizado, cansaço e ruído do dia medido nos blocos repetidos. Parte do formato dos 13 jogadores com duas hipóteses de peso igual para o lugar da melhor sens (parecida com a deles, ou em qualquer lugar) e força livre de 0,4 a 9 vezes. A sens do dia é o ponto mais baixo da curva média, que é o que minimiza a perda esperada. O JavaScript bate com o simulador (`conferir_js.py`: 60 dias, diferença de 10⁻¹⁶).
 
+*(Os números desta tabela são otimistas: a simulação da época ignorava que o limite de 2,5 s achata a curva. Os corrigidos estão na décima revisão.)*
+
 | Perda média em dias novos | Busca aberta | PSA largo |
 |---|---|---|
 | Mundo do estudo, 13 / 20 / 27 min | **0,26 / 0,22 / 0,19%** | 0,44 / 0,38 / 0,36% |
@@ -652,3 +654,25 @@ Com essa curva, o PSA largo (13 min) perde 0,46% de tempo; usar 960 eDPI sem tes
 **Quanto confiar.** O erro típico na sens continua grande: 26% (13 min), 24% (20) e 23% (27) no mundo do estudo. Não é defeito do formato: perto da melhor, trocar de sens quase não muda o tempo. Por isso o app mostra a faixa que rende igual e diz se a resposta é firme. A faixa de "8 em 10" pegou a melhor sens em 86 a 87% dos dias no mundo do estudo e em 66 a 69% quando ela pode estar em qualquer lugar (`calibrar.py`): nesse caso é otimista.
 
 **Limites:** o estudo usou alvos parados, um clique só e 13 pessoas; o teste daqui tem alvos andando e a AK. Os 3 testes reais exportados até agora são compatíveis com a curva do estudo, mas não bastam para provar a forma dela numa pessoa. "Melhor" aqui quer dizer o melhor entre os formatos testados nestes mundos simulados.
+
+### Décima revisão (29/12/2026): o que o primeiro teste real na busca aberta ensinou
+
+Quatro testes reais, 1290 alvos. Duas coisas que a simulação não tinha, e um pedido: menos tempo de teste.
+
+- **Alvo que esgota o tempo.** De 23 a 37% dos alvos passam dos 2,5 s. Contar como 2,5 s achata a curva para 69% do tamanho real. Valendo **5 s**, a nota enxerga a sens com uns 7% a mais de informação na teoria, e melhor também nos dados reais (`valor_esgotado.py`, `esgotou.py`). Diminuir o limite não ajuda.
+- **Alvo repetido.** O mesmo alvo volta em todos os blocos da rodada e fica mais rápido a cada vez: −0,088 ± 0,031 por ln da vez. Na primeira rodada isso fazia a sens que abre e fecha a ordem parecer pior. Agora a leitura desconta.
+- **Resultado das duas** (`nota_nova.py`, dias novos): perda 4 a 6% menor nas três durações. Na terceira volta de vizinhos só sobrou 0,3%, e só no teste de 27 min.
+
+**Teste curto.** Busca de 5 a 11 minutos com 2 a 5 rodadas. O de 7 min virou o padrão: 270, 4300 e 2492 eDPI ida e volta (7 alvos por bloco), depois ÷ e ×3,49 e ÷ e ×2,86 em volta do melhor ponto (16 por bloco). Nenhum de 20 vizinhos ganha.
+
+| Duração | Mundo do estudo | Melhor sens em qualquer lugar | PSA largo do mesmo tamanho | Ataques ganhos |
+|---|---|---|---|---|
+| 5 min | 0,50% | 1,10% | | |
+| **7 min (padrão)** | **0,42%** | **0,92%** | | 11 de 16 contra o PSA de 13 min |
+| 13 min | 0,34% | 0,71% | 0,63 / 1,06% | 13 de 16 |
+| 20 min | 0,28% | 0,61% | 0,56 / 0,94% | 13 de 16 |
+| 27 min | 0,26% | 0,53% | 0,53 / 0,88% | 13 de 16 |
+
+**Calibração** (`calibrar.py`): a faixa de "8 em 10" pega 89 a 90% no mundo do estudo e 70 a 74% com a sens em qualquer lugar. No de 7 min ela é larga (×1,93) e mais da metade dos dias sai como "aberta".
+
+**Limites:** o valor de 5 s e o desconto da repetição saíram dos testes de uma pessoa só. Encurtar a espera de 0,45 s entre alvos renderia uns 3% na simulação, mas ela não sabe se isso muda o jeito de mirar; ficou como está.

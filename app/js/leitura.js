@@ -1,4 +1,4 @@
-// Leitura da curva inteira (modo achar do zero, nona revisao, 24/12/2026).
+// Leitura da curva inteira (modo achar do zero, nona revisao, 24/12/2026; decima, 29/12/2026).
 // ln(tempo) = curva(z) + rodada + aquecimento/cansaco + bloco + alvo, com z = ln(eDPI / 1039).
 // curva(z) = b1 z + b2 z^2 + b3 z^3 + b4 z^4. O ponto de partida dos b vem de 13 jogadores medidos em 7 sens
 // cada (Boudaoud, Spjut e Kim, "Mouse Sensitivity in First-person Targeting Tasks", arXiv 2203.12050; ajuste em
@@ -12,7 +12,12 @@
   const REF = 1039;                                   // eDPI de 40 cm/360 (0,9 grau por mm no estudo)
   const MU = [0, 0.0689, -0.0106, 0];                 // inclinacao parte de 0 (analise/certificar_leitura.py)
   const SD = [0.0282, 0.0206, 0.003, 0.003], LOCAL = [0.0282, 0.09];
-  const SA = 0.535, SB = 0.052, SDIF = 0.42, GL0 = 8; // ruido por alvo e por bloco (testes reais), diferenca entre situacoes
+  const SA = 0.845, SB = 0.052, SDIF = 0.42, GL0 = 8; // ruido por alvo e por bloco (testes reais), diferenca entre situacoes
+  // alvo que esgota os 2,5 s demoraria mais do que isso: valer 5 s da a nota que melhor enxerga a sens (analise/valor_esgotado.py, nota_nova.py)
+  const ESGOTADO = 5;
+  // o mesmo alvo volta em todos os blocos da rodada e fica mais rapido a cada vez: -0,113 +-0,05 por ln da vez
+  // (4 testes reais, analise/esgotou.py). Sem descontar, a sens que abre a rodada parece pior do que e.
+  const REP = [-0.113, 0.05];
   const HIP = [];                                     // hipoteses: forca x lugar
   for (let i = 0; i < 5; i++) {
     const l = Math.log(0.4) + (Math.log(9) - Math.log(0.4)) * i / 4, k = Math.exp(l);
@@ -63,9 +68,10 @@
     let ac = 0;
     const e = [], u = [];
     for (const o of obs) { const f = (ac + o.n / 2) / T; ac += o.n; e.push(Math.exp(-4 * f)); u.push(f - 0.5); }
+    const vez = obs.map((p, i) => Math.log(1 + obs.slice(0, i).filter((q) => q.rod === p.rod).length));
     const S = obs.map((p, i) => obs.map((q, j) => 4 + (p.rod === q.rod ? SDIF * SDIF / Math.sqrt(p.n * q.n) : 0)
-      + 0.0225 * e[i] * e[j] + 0.0064 * u[i] * u[j] + (i === j ? SA * SA / p.n + SB * SB : 0)));
-    const W = inversa(S).inv, H = obs.map((o) => bas(o.z)), y = obs.map((o) => o.y);
+      + 0.0225 * e[i] * e[j] + 0.0064 * u[i] * u[j] + REP[1] * REP[1] * vez[i] * vez[j] + (i === j ? SA * SA / p.n + SB * SB : 0)));
+    const W = inversa(S).inv, H = obs.map((o) => bas(o.z)), y = obs.map((o, i) => o.y - REP[0] * vez[i]);
     const WH = [0, 1, 2, 3].map((k) => W.map((l) => a * l.reduce((s, v, j) => s + v * H[j][k], 0)));
     const A = [0, 1, 2, 3].map((i) => [0, 1, 2, 3].map((k) => H.reduce((s, h, j) => s + h[i] * WH[k][j], 0)));
     const h = [0, 1, 2, 3].map((k) => dot(WH[k], y));
@@ -114,7 +120,7 @@
       const bls = r.blocos.map((i) => s.blocos[i]);
       if (!bls.every((b) => b.feito)) break;
       for (const b of bls) {
-        const y = Stats.notaBloco(b, s.deck, pesos), n = b.duelos.filter((d) => !d.adapt && d.slot >= 0 && !d.invalido && d.t != null).length;
+        const y = Stats.notaBloco(b, s.deck, pesos, ESGOTADO), n = b.duelos.filter((d) => !d.adapt && d.slot >= 0 && !d.invalido && d.t != null).length;
         if (isFinite(y) && n) obs.push({ z: Math.log(s.sens0 * s.dpi / REF) + b.x, x: b.x, y, n, rod: r.n });
       }
     }

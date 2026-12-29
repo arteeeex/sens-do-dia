@@ -23,6 +23,8 @@ def com(**kw):
         for a, b in kw.items(): v[a] = b(r) if callable(b) else b
         return v
     return m
+def p_psa(v):   # o PSA joga com a nota de sempre: limite de 2,5 s achata a curva x0,69 e o ruido por alvo e ,566
+    w = dict(v, hab=.69*v["hab"], rui=v["rui"]*.566/fp.SA); w["fn"] = lambda x: .69*fp.f(v, x); return w
 C = {"mundo do estudo, dias novos": base, "mundo livre, dias novos": lambda: ab.mundo_livre(N, 7300), "ruido x1,5": com(rui=np.full(N, 1.5)), "ruido x0,7": com(rui=np.full(N, .7)), "aprendizado forte (38%)": com(ap=np.full(N, .38)), "cansaco (+15% no fim)": com(lin=np.full(N, .15)),
      "habito forte (10% por ln)": com(hab=np.full(N, .10)), "habito forte em sens alta": com(hab=np.full(N, .10), xh=np.full(N, .7)), "estudo, melhor em qualquer lugar": pop(1), "idem, efeito x2,5": pop(2.5), "idem, efeito x7,7": pop(7.7),
      "mundo antigo (3 formas)": antigo([0, 1, 2], 1.98), "antigo, forma reta": antigo([3], 1.98), "antigo, forma ingreme": antigo([4], 1.98), "antigo, efeito menor": antigo([0, 1, 2], .5), "melhor acima de 2000": pop(2.5, (ln(2000), ln(3000)))}
@@ -30,6 +32,6 @@ if __name__ == "__main__":
     p = json.load(open(sys.argv[1])); q = json.load(open(sys.argv[2]))["desenho"]
     g = 0; print(f"{'cenario':34s} {'aberta':>8s} {'PSA':>8s} {'960 fixo':>8s}   erro aberta x PSA")
     for n, m in C.items():
-        a = nota(m(), ab.simular(p, m())); b = nota(m(), fp.psa(m(), q)[0]); c = nota(m(), np.full(N, -.08)); g += a[0] < b[0]
+        a = nota(m(), ab.simular(p, m())); b = nota(m(), fp.psa(p_psa(m()), q)[0]); c = nota(m(), np.full(N, -.08)); g += a[0] < b[0]
         print(f"{n:34s} {a[0]:7.3f}% {b[0]:7.3f}% {c[0]:7.3f}%   {a[2]:.0f}% x {b[2]:.0f}% {'' if a[0] < b[0] else '  << PSA ganha'}", flush=True)
     print(f"aberta ganha em {g} de {len(C)}")

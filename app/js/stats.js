@@ -279,13 +279,14 @@
       + (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / (384 * gl * gl * gl);
   }
 
-  // nota de um bloco: media ponderada (peso da situacao) de ln(tempo) nas situacoes do deck
-  function notaBloco(bl, deck, pesos) {
+  // nota de um bloco: media ponderada (peso da situacao) de ln(tempo) nas situacoes do deck.
+  // esgotado: quanto vale (s) o alvo que passou do limite; sem isso, vale o limite
+  function notaBloco(bl, deck, pesos, esgotado) {
     const porFaixa = {};
     for (const d of bl.duelos) {
       if (d.adapt || d.slot < 0 || d.invalido || d.t == null) continue;
       const e = deck[d.slot].e;
-      (porFaixa[e] = porFaixa[e] || []).push(Math.log(tempoLimitado(d.t)));
+      (porFaixa[e] = porFaixa[e] || []).push(Math.log(esgotado && (d.timeout || d.t >= T_MAX) ? esgotado : tempoLimitado(d.t)));
     }
     let s = 0, sw = 0;
     for (const [e, ys] of Object.entries(porFaixa)) {

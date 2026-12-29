@@ -41,18 +41,21 @@
     // Modo ACHAR DO ZERO, busca aberta (nona revisao, 24/12/2026). A 1a rodada joga sens bem espalhadas (z = ln de
     // eDPI / 1039), ida e volta; as seguintes jogam A B B A a +-g do melhor ponto da curva lida ate ali (leitura.js).
     // Numeros de analise/aberta.py, com a curva real de 13 jogadores. O PSA largo de antes ficou em analise/.
-    // perda media em dias novos (mundo do estudo / melhor sens em qualquer lugar; PSA largo entre parenteses):
-    // 13 min 0,255 / 0,526% (0,436 / 0,698); 20 min 0,218 / 0,450% (0,383 / 0,605); 27 min 0,186 / 0,400% (0,363 / 0,565).
-    // Nenhum vizinho ganha em dias novos (certificar_aberta.py). z e g em ln; eDPI da 1a rodada = 1039 x e^z.
+    // perda media em dias novos, ja com o limite de 2,5 s achatando a curva (10a revisao, 29/12/2026; mundo do estudo /
+    // melhor sens em qualquer lugar; PSA largo do mesmo tamanho entre parenteses): 7 min 0,42 / 0,92%;
+    // 13 min 0,34 / 0,71% (0,63 / 1,06); 20 min 0,28 / 0,61% (0,56 / 0,94); 27 min 0,26 / 0,53% (0,53 / 0,88).
+    // Certificados em certificar_aberta.py. z e g em ln; eDPI da 1a rodada = 1039 x e^z.
+    'a7': { zero: true, extra: 'padrão', aberta: { z: [-1.34759, 1.42047, 0.87489], g: [1.25, 1.05] },
+      duelosPorRodada: [7, 16, 16], adapt: 0, aquec: 0 },
     'a13': { zero: true, extra: '', aberta: { z: [-1.34759, -0.64362, 1.12489], g: [1.05, 1.01667, 0.98333, 0.95] },
       duelosPorRodada: [9, 18, 18, 18, 18], adapt: 0, aquec: 0 },
-    'a20': { zero: true, extra: 'padrão', aberta: { z: [-1.34759, -0.54362, 0.99989], g: [1.05, 1.0, 0.95, 0.9, 0.85] },
-      duelosPorRodada: [12, 16, 19, 22, 26, 31], adapt: 0, aquec: 0 },
+    'a20': { zero: true, extra: '', aberta: { z: [-1.34759, -0.54362, 0.99989], g: [1.2, 1.15, 1.1, 1.05, 1.0] },
+      duelosPorRodada: [12, 22, 23, 23, 23, 23], adapt: 0, aquec: 0 },
     'a27': { zero: true, extra: '', aberta: { z: [-1.34759, -0.64362, 1.06239], g: [0.95, 0.93, 0.91, 0.89, 0.87, 0.85] },
       duelosPorRodada: [19, 22, 24, 25, 26, 27, 29], adapt: 0, aquec: 0 },
   };
   const DURACAO_PADRAO = '12';
-  const DURACAO_PADRAO_ZERO = 'a20';
+  const DURACAO_PADRAO_ZERO = 'a7';
   const EDPI_LO = 300, EDPI_HI = 2000;
   const EDPI_REF = Leitura.REF, Z_LO = Math.log(270 / EDPI_REF), Z_HI = Math.log(4300 / EDPI_REF);   // limites das sondas
   const EDPI_MEIO = Math.sqrt(EDPI_LO * EDPI_HI);   // 774,6 eDPI: onde o modo achar do zero comeca

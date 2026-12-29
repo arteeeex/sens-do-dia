@@ -6,7 +6,10 @@ import json, math, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.stdout.reconfigure(encoding="utf-8")
 import formatos_pop as fp
-from formatos_pop import MU, SD, G, SA, SB, TA, PAUSA
+from formatos_pop import MU, SD, G, SB, TA, PAUSA
+# 10a revisao (4 testes reais): alvo que esgota os 2,5 s vale 5 s (valor_esgotado.py); o limite achata a curva para ATEN do
+# tamanho real; SA/SAW = ruido por alvo suposto pela leitura / do mundo; REP = queda por ln da vez que o alvo aparece na rodada (nota_nova.py)
+SA, SAW, ATEN, REP, REPW = .845, .768, 0.954, (-0.113, .05), (-.118, .05)
 from busca_formato import mundo as mundo0, nota, ln
 SDIF, ZLO, ZHI, GL0 = .42, ln(270), ln(4300), 8       # SDIF: desvio entre situacoes, por alvo
 GR = 4; GB = np.stack([G**(i+1) for i in range(GR)], -1); MUP = np.r_[0., MU[1:], 0.]   # b1 parte de 0 (certificar_leitura.py)
@@ -26,12 +29,12 @@ def mundo_livre(N, sem):   # a melhor sens em qualquer lugar de 300 a 2000, forc
         return k[:, None]*np.where(t[:, None] < 2, y, oe.curva(np.broadcast_to(x, d.shape), x0[:, None], np.array([0, 0, 1, 2, 3])[t][:, None])/.28)
     v["fn"] = fn; return v
 def mundo(N, sem):
-    v = mundo0(N, sem); r = np.random.default_rng(sem+7); v["rui"] = np.exp(r.normal(0, .22, N)); v["Z"] = r.standard_normal((N, 90)); v["Zr"] = r.standard_normal((N, 24)); return v
+    v = mundo0(N, sem); r = np.random.default_rng(sem+7); v["rui"] = np.exp(r.normal(0, .22, N)); v["Z"] = r.standard_normal((N, 90)); v["Zr"] = r.standard_normal((N, 24)); v["rep"] = r.normal(*REPW, N); return v
 def minutos(p): nb = len(p["z"])*2+4*len(p["n"]); return (nb*PAUSA+(len(p["z"])*2*p["n1"]+4*sum(p["n"]))*TA)/60
 def ler(X, Y, rod, ms, frac, sig2, det=False):
     """sig2: variancia por alvo estimada (N). A escala do ruido entra dividindo tudo por ela (erro pequeno no bloco e na rodada)."""
-    ms = np.asarray(ms, float); rod = np.asarray(rod); e = np.exp(-4*frac); u = frac-.5; rel = SA**2
-    S = np.diag(rel/ms+SB**2)+4*np.ones((len(ms),)*2)+(rod[:, None] == rod)*SDIF**2/ms+.15**2*np.outer(e, e)+.08**2*np.outer(u, u)
+    ms = np.asarray(ms, float); rod = np.asarray(rod); e = np.exp(-4*frac); u = frac-.5; rel = SA**2; vz = np.array([math.log(1+(rod[:i] == rod[i]).sum()) for i in range(len(rod))]); Y = Y-REP[0]*vz
+    S = np.diag(rel/ms+SB**2)+4*np.ones((len(ms),)*2)+(rod[:, None] == rod)*SDIF**2/ms+.15**2*np.outer(e, e)+.08**2*np.outer(u, u)+REP[1]**2*np.outer(vz, vz)
     W = np.linalg.inv(S); H = np.stack([X**(i+1) for i in range(GR)], -1); WH = np.einsum("ij,njk->nik", W, H); a = (rel/sig2)[:, None]
     A = np.einsum("nij,nik->njk", H, WH)*a[:, None]; h = np.einsum("nb,nbk->nk", Y, WH)*a; L = []; M = []
     for k, sdp, pe in LEIT:
@@ -41,12 +44,12 @@ def ler(X, Y, rod, ms, frac, sig2, det=False):
     return (x, m, P) if det else x
 def simular(p, v, dados=False):
     N = len(v["q"]); K = len(p["z"]); plano = [(0, z, p["n1"]) for z in list(p["z"])+list(p["z"])[::-1]]+[(r+1, s*p["g"][r]*math.exp(s*p.get("as", 0)), n) for r, n in enumerate(p["n"]) for s in ((-1, 1, 1, -1) if r % 2 == 0 else (1, -1, -1, 1))]
-    ms = np.array([a[2] for a in plano], float); rod = np.array([a[0] for a in plano]); fr = (np.cumsum(ms)-ms/2)/ms.sum(); e = np.exp(-4*fr); u = fr-.5; sig = v["rui"]*SA
+    ms = np.array([a[2] for a in plano], float); rod = np.array([a[0] for a in plano]); fr = (np.cumsum(ms)-ms/2)/ms.sum(); e = np.exp(-4*fr); u = fr-.5; sig = v["rui"]*SAW
     ab_ = np.full(N, 1.2)
     X = np.empty((N, len(ms))); Y = np.empty_like(X); c = np.zeros(N); ss = np.full(N, GL0*SA**2); gl = GL0
     for r in range(rod[-1]+1):
         i = np.nonzero(rod == r)[0]; d = np.array([plano[j][1] for j in i]); X[:, i] = np.clip((c[:, None]+np.sign(d)*(ab_[:, None] if "h" in p else np.abs(d)) if r else d), ZLO, ZHI)
-        Y[:, i] = fp.f(v, X[:, i])+v["hab"][:, None]*np.abs(X[:, i]-v["xh"][:, None])+v["ap"][:, None]*e[i]+v["lin"][:, None]*u[i]+v["Zr"][:, r:r+1]*SDIF/math.sqrt(ms[i[0]])+v["Z"][:, i]*np.sqrt((sig**2)[:, None]/ms[i]+SB**2)
+        Y[:, i] = ATEN*(fp.f(v, X[:, i])+v["hab"][:, None]*np.abs(X[:, i]-v["xh"][:, None])+v["rep"][:, None]*np.log(1+np.arange(len(i))))+v["ap"][:, None]*e[i]+v["lin"][:, None]*u[i]+v["Zr"][:, r:r+1]*SDIF/math.sqrt(ms[i[0]])+v["Z"][:, i]*np.sqrt((sig**2)[:, None]/ms[i]+SB**2)
         # pares repetidos da mesma sens na rodada: 1a: i e K*2-1-i; demais: (0,3) e (1,2)
         for a, b in ((j, len(i)-1-j) for j in range(len(i)//2)): ss = ss+(Y[:, i[a]]-Y[:, i[b]])**2/2*ms[i[0]]; gl += 1
         t = i[-1]+1; c, m_, _ = ler(X[:, :t], Y[:, :t], rod[:t], ms[:t], (np.cumsum(ms[:t])-ms[:t]/2)/ms.sum(), np.maximum(ss/gl, .1), True)
