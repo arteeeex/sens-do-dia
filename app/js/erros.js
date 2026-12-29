@@ -75,6 +75,25 @@
       out.tAjuste = Math.max(0, tFim - A[k0][0]);
     }
     const tFlickFim = A[k1][0];
+    // onde a mira ficou, com ou sem tiro: tempo dentro da cabeca e a ate 2 cabecas, quando chegou, e um ponto
+    // a cada 50 ms depois do flick (nas mesmas "cabecas" dos tiros; vale tambem para o alvo que esgotou sem tiro)
+    const mira = { pts: [], naCabeca: 0, perto: 0, total: 0, chegou: null, semTiro: !(d.tiros > 0) && !(d.xy || []).length };
+    let prox = -1;
+    for (let i = 0; i < A.length; i++) {
+      const [tm, ex, ey] = A[i], r = Math.hypot(ex / d.ax0, ey / d.ay0);
+      if (r <= 1 && mira.chegou == null) mira.chegou = tm;
+      if (i < k1) continue;
+      const dt = i > k1 ? tm - A[i - 1][0] : 0;
+      mira.total += dt;
+      if (r <= 1) mira.naCabeca += dt;
+      if (r <= 2) mira.perto += dt;
+      if (flick && (tm >= prox || i === A.length - 1)) {
+        mira.pts.push([(ex * E.u[0] + ey * E.u[1]) / E.ru, (ex * E.w[0] + ey * E.w[1]) / E.rw]);
+        prox = tm + 50;
+      }
+    }
+    mira.fim = mira.pts[mira.pts.length - 1] || null;
+    out.mira = mira;
     for (const t of d.xy || []) {
       const [tm, ex, ey, hit, vel, axs, ays] = t;
       // parte acertada: 0 nada, 1 cabeca, 2 peito, 3 barriga, 4 braco, 5 perna (testes antigos: so cabeca)
@@ -111,12 +130,14 @@
     return 2 * cauda;
   }
 
-  function porSens(sessao) {
+  // corte (x): junta tudo em dois grupos, sens abaixo e acima dele (busca aberta: so ha sondas baixas e altas)
+  function porSens(sessao, corte) {
     const grupos = new Map();
     for (const bl of sessao.blocos) {
       if (bl.tipo !== 'medida' || !bl.feito) continue;
-      const k = bl.x.toFixed(4);
-      if (!grupos.has(k)) grupos.set(k, { x: bl.x, duelos: [] });
+      const k = corte == null ? bl.x.toFixed(4) : bl.x < corte ? 'baixas' : 'altas';
+      if (!grupos.has(k)) grupos.set(k, { x: bl.x, xs: [bl.x, bl.x], duelos: [] });
+      const gr = grupos.get(k); gr.xs = [Math.min(gr.xs[0], bl.x), Math.max(gr.xs[1], bl.x)];
       for (const d of bl.duelos) {
         if (d.adapt || d.slot < 0) continue;
         const r = duelo(d);
@@ -145,6 +166,15 @@
       g.errosCorrendo = erros.filter((t) => t.correndo).length;
       g.errosPorClasse = { passou: 0, curto: 0, lado: 0, perto: 0 };
       for (const t of erros) g.errosPorClasse[t.classe] = (g.errosPorClasse[t.classe] || 0) + 1;
+      const ms = g.duelos.map((d) => d.mira), tot = ms.reduce((a, m) => a + m.total, 0);
+      g.miraCabeca = tot ? ms.reduce((a, m) => a + m.naCabeca, 0) / tot : NaN;
+      g.miraPerto = tot ? ms.reduce((a, m) => a + m.perto, 0) / tot : NaN;
+      const esg = g.duelos.filter((d) => !d.kill);
+      g.esgotou = esg.length;
+      g.esgotouPassou = esg.filter((d) => d.mira.chegou != null).length;   // a mira chegou na cabeca e nao matou
+      g.semTiro = esg.filter((d) => d.mira.semTiro).length;
+      g.miraPontos = ms.flatMap((m) => m.pts);
+      g.miraFimSemKill = g.duelos.filter((d) => !d.kill && d.mira.fim).map((d) => ({ p: d.mira.fim, semTiro: d.mira.semTiro }));
       g.pontos = g.duelos.filter((d) => d.flick).flatMap((d) => d.tiros).slice(0, 400);
     }
     return lista;
@@ -158,7 +188,7 @@
     const pct = (a, n) => (n ? Math.round(100 * a / n) : 0) + '%';
     const sig = (p) => (isFinite(p) ? (p < 0.05 ? 'diferença acima do ruído' : 'dentro do ruído') : 'poucos dados');
     if (lo.nFlick >= 8 && hi.nFlick >= 8) {
-      frases.push(`No fim do flick, a mira <b>passou da cabeça</b> em ${pct(hi.passou, hi.nFlick)} das vezes na maior sens (${sensDe(hi.x)}) e em ${pct(lo.passou, lo.nFlick)} na menor (${sensDe(lo.x)}): ${sig(zProp(hi.passou, hi.nFlick, lo.passou, lo.nFlick))}.`);
+      frases.push(`No fim do flick, a mira <b>passou da cabeça</b> em ${pct(hi.passou, hi.nFlick)} das vezes na maior sens (${sensDe(hi.x, hi)}) e em ${pct(lo.passou, lo.nFlick)} na menor (${sensDe(lo.x, lo)}): ${sig(zProp(hi.passou, hi.nFlick, lo.passou, lo.nFlick))}.`);
       frases.push(`A mira <b>ficou curta</b> em ${pct(lo.curto, lo.nFlick)} na menor sens e em ${pct(hi.curto, hi.nFlick)} na maior: ${sig(zProp(lo.curto, lo.nFlick, hi.curto, hi.nFlick))}.`);
       frases.push(`Correções depois do flick: ${lo.corr.toFixed(1).replace('.', ',')} por flick na menor sens, ${hi.corr.toFixed(1).replace('.', ',')} na maior.`);
     }
@@ -166,6 +196,11 @@
       frases.push(`Kill de <b>cabeça</b>: ${pct(lo.hs, lo.kills)} na menor sens e ${pct(hi.hs, hi.kills)} na maior (${sig(zProp(lo.hs, lo.kills, hi.hs, hi.kills))}). O resto foi no corpo, com 3 ou 4 tiros.`);
     }
     const todos = lista.flatMap((g) => g.duelos);
+    const soma = (k) => lista.reduce((a, g) => a + g[k], 0), nEsg = soma('esgotou');
+    if (nEsg) {
+      const passou = soma('esgotouPassou'), sem = soma('semTiro');
+      frases.push(`Tu não matou a tempo em <b>${nEsg} de ${todos.length}</b> alvos. Em ${passou} a mira passou pela cabeça e faltou acertar; em ${nEsg - passou} ela nunca chegou.${sem ? ` Em ${sem} tu nem conseguiu atirar.` : ''}`);
+    }
     const r = mediana(todos.map((d) => d.tReacao)), a = mediana(todos.map((d) => d.tAjuste));
     const f = mediana(todos.filter((d) => d.flick).map((d) => d.tFlick));
     if (isFinite(r) && isFinite(a)) {

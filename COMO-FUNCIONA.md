@@ -676,3 +676,9 @@ Quatro testes reais, 1290 alvos. Duas coisas que a simulação não tinha, e um 
 **Calibração** (`calibrar.py`): a faixa de "8 em 10" pega 89 a 90% no mundo do estudo e 70 a 74% com a sens em qualquer lugar. No de 7 min ela é larga (×1,93) e mais da metade dos dias sai como "aberta".
 
 **Limites:** o valor de 5 s e o desconto da repetição saíram dos testes de uma pessoa só. Encurtar a espera de 0,45 s entre alvos renderia uns 3% na simulação, mas ela não sabe se isso muda o jeito de mirar; ficou como está.
+
+**Primeiro teste real de 7 min** (29/12/2026, 6,6 min no relógio, 170 alvos), lido sozinho:
+- **Onde a mira fica, com ou sem tiro.** O caminho da mira já era gravado, mas o resultado só mostrava tiros. Agora mostra onde ela ficou em todos os duelos, quanto tempo passou na cabeça e onde estava quando o tempo acabou. Nesse teste, 62 alvos acabaram sem kill: em 54 a mira tinha passado pela cabeça, em 8 nunca chegou.
+- **Sens baixas contra altas.** Na busca aberta, a seção de erros junta as sens abaixo e as acima da sens do dia. Antes comparava duas sens isoladas, com poucos alvos, e quase tudo saía "dentro do ruído".
+- **Usar a mira na nota da sens?** (`mira_nota.py`) Não entrou: no teste de 29/12 enxerga a sens um pouco pior; nos antigos melhora de um lado, piora do outro e puxa a resposta para cima, porque sens alta chega perto mais rápido mesmo sem matar.
+- **Pular as repetições de um alvo que já esgotou nas duas sens?** (`pular.py`, `pular_dia.py`) Corta uns 30 s e é melhor do que jogar menos alvos no mesmo tempo (−0,009 ± 0,0005), mas perde 0,014 para o teste cheio. Não entrou.

@@ -643,6 +643,28 @@
     return s + '</svg>';
   }
 
+  // Onde a mira ficou, com ou sem tiro: um ponto a cada 50 ms depois do flick; anel azul = onde ela estava quando o tempo acabou
+  function ondeFicou(g, rotulo) {
+    const W = 250, C = 125, U = 26, lim = 4.6, P = (v) => (C + Math.max(-lim, Math.min(lim, v)) * U).toFixed(1);
+    const todos = g.miraPontos || [], passo = Math.max(1, Math.ceil(todos.length / 900));
+    let s = `<svg viewBox="0 0 ${W} ${W + 48}" width="250" role="img" aria-label="Onde a mira ficou na sens ${rotulo}">`;
+    s += `<rect x="0.5" y="0.5" width="${W - 1}" height="${W - 1}" fill="#12151b" stroke="#2a2f3a"/>`;
+    s += `<line x1="0" x2="${W}" y1="${C}" y2="${C}" stroke="#262b35"/><line y1="0" y2="${W}" x1="${C}" x2="${C}" stroke="#262b35"/>`;
+    for (const r of [2, 3, 4]) s += `<circle cx="${C}" cy="${C}" r="${r * U}" fill="none" stroke="#262b35"/>`;
+    for (let i = 0; i < todos.length; i += passo) {
+      const [a, b] = todos[i];
+      s += `<circle cx="${P(a)}" cy="${P(b)}" r="2" fill="${Math.hypot(a, b) <= 1 ? 'rgba(123,211,137,0.55)' : 'rgba(231,233,236,0.28)'}"/>`;
+    }
+    s += `<circle cx="${C}" cy="${C}" r="${U}" fill="none" stroke="#7bd389" stroke-width="1.6"/>`;
+    for (const f of g.miraFimSemKill || []) s += `<circle cx="${P(f.p[0])}" cy="${P(f.p[1])}" r="4" fill="${f.semTiro ? '#6aa5ff' : 'none'}" stroke="#6aa5ff" stroke-width="1.6"/>`;
+    s += `<text x="6" y="${C - 6}">curto</text><text x="${W - 6}" y="${C - 6}" text-anchor="end">passou</text>`;
+    const pc = (v) => (isFinite(v) ? Math.round(100 * v) + '%' : '–');
+    s += `<text x="${W / 2}" y="${W + 16}" text-anchor="middle" style="fill:#e7e9ec;font-weight:700">sens ${rotulo}</text>`;
+    s += `<text x="${W / 2}" y="${W + 30}" text-anchor="middle">${pc(g.miraCabeca)} do tempo na cabeça · ${pc(g.miraPerto)} até 2 cabeças</text>`;
+    s += `<text x="${W / 2}" y="${W + 44}" text-anchor="middle">${g.esgotou} sem kill · ${g.semTiro} sem nenhum tiro</text>`;
+    return s + '</svg>';
+  }
+
   // Regua das rodadas: cada linha e uma rodada (faixa, sondas A e B, a mais rapida em verde,
   // seta do centro andando). Embaixo, onde o centro parou e o ruido do metodo.
   function regua(s, cam) {
@@ -820,13 +842,17 @@
         <td class="num">${g.timeouts}</td></tr>`;
     }
     const temXY = er.some((g) => g.duelos.length > 0);
-    const frases = temXY ? Erros.leitura(er, (x) => fmt3(s.sens0 * Math.exp(x)))
+    // busca aberta: sens baixas de um lado e altas do outro, para comparar com todos os alvos do teste
+    const erg = lei ? Erros.porSens(s, lei.x) : er;
+    const nomeSens = (x, g) => (g && g.xs && g.xs[1] - g.xs[0] > 1e-6 ? `${fmt3(s.sens0 * Math.exp(g.xs[0]))} a ${fmt3(s.sens0 * Math.exp(g.xs[1]))}` : fmt3(s.sens0 * Math.exp(x)));
+    const frases = temXY ? Erros.leitura(erg, nomeSens)
       : ['Esse teste foi gravado antes de o app guardar o x/y de cada tiro. O próximo já mostra onde e por que tu erra.'];
     // tres paineis de dispersao: menor sens, a mais perto da tua, maior sens
-    const escolhidos = er.length && temXY ? [er[0], er.reduce((a, b) => (Math.abs(b.x) < Math.abs(a.x) ? b : a)), er[er.length - 1]] : [];
+    const escolhidos = lei && temXY ? erg : er.length && temXY ? [er[0], er.reduce((a, b) => (Math.abs(b.x) < Math.abs(a.x) ? b : a)), er[er.length - 1]] : [];
     const vistosX = new Set();
-    const paineis = escolhidos.filter((g) => { const k = g.x.toFixed(4); if (vistosX.has(k)) return false; vistosX.add(k); return true; })
-      .map((g) => dispersao(g, fmt3(s.sens0 * Math.exp(g.x)))).join('');
+    const unicos = escolhidos.filter((g) => { const k = g.x.toFixed(4); if (vistosX.has(k)) return false; vistosX.add(k); return true; });
+    const paineisMira = unicos.map((g) => ondeFicou(g, nomeSens(g.x, g))).join('');
+    const paineis = unicos.map((g) => dispersao(g, nomeSens(g.x, g))).join('');
     const nDuelos = s.blocos.filter((b) => b.tipo === 'medida').reduce((a, b) => a + b.duelos.filter((d) => !d.adapt).length, 0);
     el.innerHTML = `
       <h1>Sens do dia</h1>
@@ -853,7 +879,11 @@
       <h2>Onde e por que tu erra</h2>
       <div class="painel">
         ${frases.map((f) => `<p>${f}</p>`).join('')}
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">${paineis}</div>
+        <h3 style="margin-top:14px">Onde a tua mira ficou, com ou sem tiro</h3>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">${paineisMira}</div>
+        <p class="info" style="margin-top:8px">Um ponto a cada 50 ms depois do flick, nos duelos com flick. Verde = dentro da cabeça. Anel azul = onde a mira estava quando o tempo acabou sem kill; azul cheio = acabou sem tu conseguir atirar. Ponto na borda = estava mais longe do que o quadro mostra. As porcentagens contam todos os duelos.</p>
+        <h3 style="margin-top:14px">Os teus tiros</h3>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">${paineis}</div>
         <p class="info" style="margin-top:8px">Cada ponto é um tiro nos duelos com flick (alvo a mais de 2 cabeças da mira), medido em cabeças: o círculo é a borda da hitbox da cabeça. Para a direita = a mira passou da cabeça no sentido do movimento (sens rápida para aquele movimento); para a esquerda = ficou curta; para cima e para baixo = errou de lado. Verde = cabeça, amarelo = pegou no corpo (dano de AK com colete), vermelho = não pegou no boneco.</p>
       </div>
       <h2>Detalhe por sens</h2>

@@ -10,7 +10,7 @@ g = {};
 for k in G:
     for i, q in enumerate(sorted(G[k], key=lambda q: q["pos"])): q["vez"] = math.log(i+1); q["g"] = g.setdefault(k, len(g))
 gi = np.array([q["g"] for q in T]); t = np.array([q["t"] for q in T]); z = np.array([math.log(q["s0"]/1039)+q["x"] for q in T]); dia = np.array([q["dia"] for q in T]); e = np.array([q["e"] for q in T]); vz = np.array([q["vez"] for q in T])
-Xb = np.c_[np.eye(4)[dia], np.stack([(e == c)*1. for c in sorted(set(e))[1:]], 1)]; Xs = np.c_[z, z*z]; Q, W = np.polynomial.hermite_e.hermegauss(15); W = W/W.sum()
+Xb = np.c_[np.eye(dia.max()+1)[dia], np.stack([(e == c)*1. for c in sorted(set(e))[1:]], 1)]; Xs = np.c_[z, z*z]; Q, W = np.polynomial.hermite_e.hermegauss(15); W = W/W.sum()
 def ll(X, cap, cens):
     y = np.log(np.minimum(t, cap)); c = (t >= cap-1e-9) & cens; d = X.shape[1]
     def f(p):
