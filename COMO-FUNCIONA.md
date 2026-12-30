@@ -1,6 +1,6 @@
 # Sens do Dia — como funciona
 
-Versão de 29/12/2026. Tu joga uns 7 minutos e o app acha, **do zero**, a sens com que tu mata mais rápido **hoje**: testa sens bem diferentes e lê a tua curva inteira (nona e décima revisões, no fim da seção 8). O modo de afinar a sens que tu já usa continua no **PSA** das seções 3 a 5. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
+Versão de 30/12/2026. Tu joga uns 6 minutos e o app acha, **do zero**, a sens com que tu mata mais rápido **hoje**: testa sens bem diferentes e lê a tua curva inteira (nona a décima primeira revisões, no fim da seção 8). O modo de afinar a sens que tu já usa continua no **PSA** das seções 3 a 5. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
 
 **Convenção:** sens com ponto (`0.500`), como no console do CS2. O resto com vírgula.
 
@@ -682,3 +682,23 @@ Quatro testes reais, 1290 alvos. Duas coisas que a simulação não tinha, e um 
 - **Sens baixas contra altas.** Na busca aberta, a seção de erros junta as sens abaixo e as acima da sens do dia. Antes comparava duas sens isoladas, com poucos alvos, e quase tudo saía "dentro do ruído".
 - **Usar a mira na nota da sens?** (`mira_nota.py`) Não entrou: no teste de 29/12 enxerga a sens um pouco pior; nos antigos melhora de um lado, piora do outro e puxa a resposta para cima, porque sens alta chega perto mais rápido mesmo sem matar.
 - **Pular as repetições de um alvo que já esgotou nas duas sens?** (`pular.py`, `pular_dia.py`) Corta uns 30 s e é melhor do que jogar menos alvos no mesmo tempo (−0,009 ± 0,0005), mas perde 0,014 para o teste cheio. Não entrou.
+
+### Décima primeira revisão (30/12/2026): o menor teste com a mesma certeza
+
+No teste real de 6,6 min, uns 280 s foram mirando, 76 s esperando o próximo alvo e 39 s entre blocos. Tudo comparado nos mesmos dias simulados, com o tempo real das pausas (`parar.py`, `prova_curta.py`):
+
+| Corte | Tempo | Perda média | Ficou? |
+|---|---|---|---|
+| Teste de antes (7, 16, 16 alvos) | 6,36 min | 0,694% | |
+| Blocos seguidos da mesma sens sem pausa | −8 s | igual | sim |
+| Alvo que esgotou em todas as sens da rodada não volta | −32 s | +0,012 | sim |
+| Espera entre alvos de 0,45 para 0,25 s | −31 s | igual | sim |
+| Usar parte do tempo ganho em mais alvos (8, 17, 17) | +23 s | −0,018 | sim |
+| **Teste novo** | **5,56 min** | **0,691% (−0,004 ± 0,0005)** | |
+| Parar no meio quando a resposta já está boa | | não ganha de jogar menos alvos | não |
+| Redesenhar as rodadas com o tempo real (`curto.py`) | | não ganha | não |
+| 30% menos alvos | 4,1 min | +0,10 | não |
+
+**Ataques:** igual ou melhor (até 2%) que o de antes em 15 dos 16 mundos. O que piora é a curva muito íngreme do mundo antigo (1,72 para 1,92%).
+
+**A espera curta estraga alguma coisa?** (`espera.py`, 1460 alvos reais) A mira está quase parada quando o alvo aparece (mediana 1 grau/s), e o ruído é o mesmo com ela andando (0,74 a 0,76). Aparecer com a mira andando a 40 graus/s custaria +14% ± 12% no tempo, igual para as duas sens. Se isso pesasse mais na sens alta (3% por ln, pior do que o medido), a perda subiria 0,02. Isso é inferência dos testes com 0,45 s; nenhum teste real foi jogado com 0,25 s ainda.

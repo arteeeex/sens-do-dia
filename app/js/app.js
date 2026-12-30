@@ -45,8 +45,11 @@
     // melhor sens em qualquer lugar; PSA largo do mesmo tamanho entre parenteses): 7 min 0,42 / 0,92%;
     // 13 min 0,34 / 0,71% (0,63 / 1,06); 20 min 0,28 / 0,61% (0,56 / 0,94); 27 min 0,26 / 0,53% (0,53 / 0,88).
     // Certificados em certificar_aberta.py. z e g em ln; eDPI da 1a rodada = 1039 x e^z.
-    'a7': { zero: true, extra: 'padrão', aberta: { z: [-1.34759, 1.42047, 0.87489], g: [1.25, 1.05] },
-      duelosPorRodada: [7, 16, 16], adapt: 0, aquec: 0 },
+    // curto (11a revisao, 30/12/2026): mesma certeza dos 7 min de antes (0,69% de perda media, igual ou melhor em 15 de 16
+    // ataques) em 5,6 min: espera de 0,25 s entre alvos, blocos seguidos da mesma sens sem pausa e, se um alvo esgotou em
+    // todas as sens da rodada, as repeticoes dele contam como esgotadas sem jogar (analise/prova_curta.py, espera.py, pular.py)
+    'a7': { zero: true, curto: true, minutos: 5.6, extra: 'padrão', aberta: { z: [-1.34759, 1.42047, 0.87489], g: [1.25, 1.05] },
+      duelosPorRodada: [8, 17, 17], adapt: 0, aquec: 0 },
     'a13': { zero: true, extra: '', aberta: { z: [-1.34759, -0.64362, 1.12489], g: [1.05, 1.01667, 0.98333, 0.95] },
       duelosPorRodada: [9, 18, 18, 18, 18], adapt: 0, aquec: 0 },
     'a20': { zero: true, extra: '', aberta: { z: [-1.34759, -0.54362, 0.99989], g: [1.2, 1.15, 1.1, 1.05, 1.0] },
@@ -88,7 +91,8 @@
     return ((aquec + ns.reduce((s, n, i) => s + bl[i] * (n + adapt), 0)) * SEG_POR_ALVO + bl.reduce((a, b) => a + b, 0) * 6) / 60;
   };
   const blocos1 = (d) => (d.aberta ? 2 * d.aberta.z.length : 4);
-  const nomeDuracao = (d) => `uns ${Math.round(minutosPrevistos(d.duelosPorRodada, d.adapt, d.aquec, blocos1(d)))} minutos${d.extra ? ' (' + d.extra + ')' : ''}`;
+  const minutosDe = (d) => d.minutos || minutosPrevistos(d.duelosPorRodada, d.adapt, d.aquec, blocos1(d));
+  const nomeDuracao = (d) => `uns ${Math.round(minutosDe(d))} minutos${d.extra ? ' (' + d.extra + ')' : ''}`;
   // regras de uma sessao (testes antigos nao tinham isso gravado: valem as regras da epoca)
   const psaDa = (s) => s.psa || { W0: LN3, k: 0.25, rho: 0.5, gama: 1 };
   // faixa (largura em ln) da rodada n: forma livre (uma por rodada, quarta revisao; a rodada extra
@@ -231,7 +235,7 @@
     const s = { id: semente, data: hoje(), sens0: cfg.sens, dpi: cfg.dpi, formato: cfg.formato, versao: 'psa',
       psa: PROTO.aberta ? { aberta: { z: PROTO.aberta.z.slice(), g: PROTO.aberta.g.slice() } } : PROTO.Ws ? { W0: PROTO.Ws[0], k: PROTO.ks[0], Ws: PROTO.Ws.slice(), ks: PROTO.ks.slice(), gama: PROTO.gama, gl0: PROTO.gl0 }
         : { W0: PROTO.W0, k: PROTO.k, rho: PROTO.rho, gama: PROTO.gama, gl0: PROTO.gl0 },
-      protocolo: { duelosPorRodada: PROTO.duelosPorRodada.slice(), duelosExtra: PROTO.duelosExtra, adapt: PROTO.adapt },
+      protocolo: { duelosPorRodada: PROTO.duelosPorRodada.slice(), duelosExtra: PROTO.duelosExtra, adapt: PROTO.adapt, curto: !!PROTO.curto },
       deck, blocos, rodadas: [], rodadasAlvo: PROTO.rodadas, atual: 0, feito: false, semRaw: false, inicio: Date.now() };
     planejarRodada(s);
     return s;
@@ -357,7 +361,7 @@
     const c = lerCfg();
     PROTO = protoDe(c.duracao);
     explicarProtocolo();
-    $('tempo-info').textContent = `Leva uns ${Math.round(minutosPrevistos(PROTO.duelosPorRodada, PROTO.adapt, PROTO.aquec, blocos1(PROTO)))} minutos: ` +
+    $('tempo-info').textContent = `Leva uns ${Math.round(minutosDe(PROTO))} minutos: ` +
       `${PROTO.aquec ? PROTO.aquec + ' de aquecimento e ' : ''}${PROTO.rodadas} rodadas com ${PROTO.duelosPorRodada.join(', ')} alvos por bloco.`;
     $('campo-sens').classList.toggle('oculto', c.modo === 'zero');   // achar do zero nao usa a sens digitada
     const st = c.sensTeste;
@@ -440,6 +444,7 @@
   }
 
   let esperandoEspaco = null;
+  let emSequencia = false;   // ja houve uma pausa nesta ida ao teste (ao retomar, sempre pausa primeiro)
   function pausa(titulo, txt, acao, aoContinuar) {
     $('pausa-titulo').textContent = titulo;
     $('pausa-txt').innerHTML = txt;
@@ -463,6 +468,18 @@
 
   function aoPerderTrava() {
     pausa('Pausado', 'O alvo que estava na tela volta no fim do bloco.', 'Clica aqui para voltar e aperta <span class="tecla">Espaço</span>.', () => Jogo.continuar());
+  }
+
+  // teste curto: alvo que esgotou o tempo em todas as sens da rodada (1a metade dos blocos) nao volta; as repeticoes contam
+  // como esgotadas, igual para todas as sens
+  function mortosDaRodada(s, bl) {
+    const r = s.rodadas.find((q) => q.n === bl.rodada), mortos = new Set();
+    if (!r || !protocoloDa(s).curto) return mortos;
+    const meio = r.blocos.length / 2;
+    if (r.blocos.indexOf(s.atual) < meio) return mortos;
+    const antes = r.blocos.slice(0, meio).map((i) => new Map(s.blocos[i].duelos.map((d) => [d.slot, d])));
+    for (const p of bl.plano) if (antes.every((m) => m.get(p.slot) && m.get(p.slot).timeout)) mortos.add(p.slot);
+    return mortos;
   }
 
   function proximoBloco() {
@@ -490,15 +507,25 @@
       : `Este bloco: <b>sens ${fmt3(sensBloco)}</b> (${num(cm360(sensBloco, s.dpi), 1)} cm/360). ` +
         (idx === 1 ? (nAdapt === 0 ? 'Todos os alvos do bloco contam.' : nAdapt === 1 ? 'O primeiro alvo de cada bloco serve para acostumar e não conta.' : `Os ${nAdapt} primeiros alvos de cada bloco servem para acostumar e não contam.`)
           : 'Solta o mouse, reposiciona, respira.');
+    const curto = !!protocoloDa(s).curto, mortos = mortosDaRodada(s, bl), plano = bl.plano.filter((p) => !mortos.has(p.slot));
+    const pulados = bl.plano.filter((p) => mortos.has(p.slot)).map((p) => ({ slot: p.slot, sit: p.sit, e: p.e, adapt: false, espelho: p.espelho,
+      t: 2.5, timeout: true, pulado: true, tiros: 0, rt: null, over: false }));
+    const fechar = (res) => {
+      bl.duelos = res.concat(pulados);
+      bl.feito = true;
+      s.atual++;
+      if (Jogo.estado().semRaw) s.semRaw = true;
+      salvar();
+      proximoBloco();
+    };
+    if (!plano.length) { fechar([]); return; }
+    const rodar = () => Jogo.rodarBloco(plano, { sens: sensBloco, rotulo: titulo, progresso: idx / n, canto, espera: curto ? 250 : 0 }, fechar);
+    // blocos seguidos da mesma sens na mesma rodada: segue direto, sem pausa
+    const ant = s.blocos[s.atual - 1];
+    if (curto && emSequencia && ant && ant.rodada === bl.rodada && ant.x === bl.x && Jogo.estado().travado) { rodar(); return; }
+    emSequencia = true;
     pausa(titulo, txt, 'Aperta <span class="tecla">Espaço</span> para começar' + (Jogo.estado().travado ? '' : ' (clica antes para travar o mouse)'), () => {
-      Jogo.rodarBloco(bl.plano, { sens: sensBloco, rotulo: titulo, progresso: idx / n, canto }, (res) => {
-        bl.duelos = res;
-        bl.feito = true;
-        s.atual++;
-        if (Jogo.estado().semRaw) s.semRaw = true;
-        salvar();
-        proximoBloco();
-      });
+      rodar();
     });
   }
 
@@ -515,6 +542,7 @@
     const s = dados.sessao;
     Jogo.formato(FORMATOS[s.formato] || FORMATOS.nativo);
     mostrar('teste');
+    emSequencia = false;
     await Jogo.travar();
     proximoBloco();
   }
@@ -552,7 +580,7 @@
       const g = grupos.get(k);
       g.blocos++;
       for (const d of bl.duelos) {
-        if (d.adapt || d.slot < 0) continue;
+        if (d.adapt || d.slot < 0 || d.pulado) continue;
         g.ts.push(d.t);
         g.tiros += d.tiros;
         if (!d.timeout) g.mortes++; else g.timeouts++;
@@ -853,7 +881,7 @@
     const unicos = escolhidos.filter((g) => { const k = g.x.toFixed(4); if (vistosX.has(k)) return false; vistosX.add(k); return true; });
     const paineisMira = unicos.map((g) => ondeFicou(g, nomeSens(g.x, g))).join('');
     const paineis = unicos.map((g) => dispersao(g, nomeSens(g.x, g))).join('');
-    const nDuelos = s.blocos.filter((b) => b.tipo === 'medida').reduce((a, b) => a + b.duelos.filter((d) => !d.adapt).length, 0);
+    const nDuelos = s.blocos.filter((b) => b.tipo === 'medida').reduce((a, b) => a + b.duelos.filter((d) => !d.adapt && !d.pulado).length, 0);
     el.innerHTML = `
       <h1>Sens do dia</h1>
       <p class="fraco">${s.data.split('-').reverse().join('/')} · ${nDuelos} duelos medidos · ${FORMATOS[s.formato] ? FORMATOS[s.formato].nome : s.formato} · ${s.dpi} DPI</p>

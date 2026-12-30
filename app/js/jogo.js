@@ -47,7 +47,7 @@
   const cam = { yaw: 0, pitch: 0 };
   let sens = 0.5;
   let travado = false, rodando = false, pausado = false;
-  let fila = [], resultados = [], atual = null, proxT = 0, aoFim = null;
+  let fila = [], resultados = [], atual = null, proxT = 0, aoFim = null, espera = ESPERA;
   let rotulo = '', progresso = 0, canto = '', ultimoTiro = -1e9, semRaw = false;
   let bot = null, aoPausar = null, somCtx = null;
   let tamanhoCanvas = { w: 1, h: 1 };
@@ -292,7 +292,7 @@
       atual.vida = 0;
       registrar((ts - atual.t0) / 1000, false);
       som('kill');
-      proxT = ts + ESPERA;
+      proxT = ts + espera;
       if (!fila.length) terminarBloco();
     } else if (parte) {
       som('corpo');
@@ -331,7 +331,7 @@
         const tms = ts - atual.t0;
         if (tms > LIMITE) {
           registrar(LIMITE / 1000, true);
-          proxT = ts + ESPERA;
+          proxT = ts + espera;
           if (!fila.length) terminarBloco();
         } else {
           const p = amostrar(atual, tms).p;
@@ -603,6 +603,7 @@
       rotulo = opts.rotulo || '';
       progresso = opts.progresso || 0;
       canto = opts.canto || '';
+      espera = opts.espera || ESPERA;
       aoFim = cb;
       pausado = false;
       rodando = true;
