@@ -1,6 +1,6 @@
 # Sens do Dia — como funciona
 
-Versão de 30/12/2026. Tu joga uns 6 minutos e o app acha, **do zero**, a sens com que tu mata mais rápido **hoje**: testa sens bem diferentes e lê a tua curva inteira (nona a décima primeira revisões, no fim da seção 8). O modo de afinar a sens que tu já usa continua no **PSA** das seções 3 a 5. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
+Versão de 30/12/2026. Tu joga uns 5 minutos e o app acha, **do zero**, a sens com que tu mata mais rápido **hoje**: testa sens bem diferentes e lê a tua curva inteira (nona a décima primeira revisões, no fim da seção 8). O modo de afinar a sens que tu já usa continua no **PSA** das seções 3 a 5. Cada situação de mira pesa pelo quanto ela decide duelo nas tuas partidas. Só entram dados do dia. Não mede mousepad: se uma virada pede remada, o tempo da remada entra no cronômetro do jeito que acontece no jogo.
 
 **Convenção:** sens com ponto (`0.500`), como no console do CS2. O resto com vírgula.
 
@@ -702,3 +702,20 @@ No teste real de 6,6 min, uns 280 s foram mirando, 76 s esperando o próximo alv
 **Ataques:** igual ou melhor (até 2%) que o de antes em 15 dos 16 mundos. O que piora é a curva muito íngreme do mundo antigo (1,72 para 1,92%).
 
 **A espera curta estraga alguma coisa?** (`espera.py`, 1460 alvos reais) A mira está quase parada quando o alvo aparece (mediana 1 grau/s), e o ruído é o mesmo com ela andando (0,74 a 0,76). Aparecer com a mira andando a 40 graus/s custaria +14% ± 12% no tempo, igual para as duas sens. Se isso pesasse mais na sens alta (3% por ln, pior do que o medido), a perda subiria 0,02. Isso é inferência dos testes com 0,45 s; nenhum teste real foi jogado com 0,25 s ainda.
+
+### Onde parar: ganho contra tempo (30/12/2026)
+
+Para cada tempo, o melhor desenho entre vários, medido em dias novos (`joelho.py`):
+
+| Tempo | Perda média | Erro típico na sens (estudo / livre) | O que cada minuto a mais ainda tira |
+|---|---|---|---|
+| 2 min | 1,01% | 34 / 49% | |
+| 3 min | 0,87% | 33 / 46% | 0,13 |
+| 4 min | 0,77% | 32 / 44% | 0,10 |
+| 5 min | 0,70% | 30 / 42% | 0,07 |
+| 6,5 min | 0,64% | 29 / 40% | 0,04 |
+| 8 min | 0,59% | 28 / 39% | 0,03 |
+| 10 min | 0,54% | 27 / 37% | 0,02 |
+| 14 min | 0,48% | 27 / 35% | 0,02 |
+
+A curva é suave: não existe um degrau. O ponto em que ela dobra depende da faixa que se olha (4,2 a 6,8 min em nove faixas, meio em 5,2). O padrão ficou em **7, 16 e 16 alvos, 5,2 min**: contra os 5,6 min, a perda sobe 0,018 ponto (2,7%, `prova_5.py`, 60 mil dias) e nos 16 ataques o pior caso é +4,7%. Quatro rodadas menores (5, 11, 11, 11) dão o mesmo, com mais trocas de sens.

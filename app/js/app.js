@@ -46,10 +46,11 @@
     // 13 min 0,34 / 0,71% (0,63 / 1,06); 20 min 0,28 / 0,61% (0,56 / 0,94); 27 min 0,26 / 0,53% (0,53 / 0,88).
     // Certificados em certificar_aberta.py. z e g em ln; eDPI da 1a rodada = 1039 x e^z.
     // curto (11a revisao, 30/12/2026): mesma certeza dos 7 min de antes (0,69% de perda media, igual ou melhor em 15 de 16
-    // ataques) em 5,6 min: espera de 0,25 s entre alvos, blocos seguidos da mesma sens sem pausa e, se um alvo esgotou em
+    // ataques) com 8, 17, 17 alvos em 5,6 min; depois 7, 16, 16 em 5,2 min, onde o ganho por tempo fica pequeno (joelho.py,
+    // prova_5.py: perda 0,70 contra 0,69%). Como: espera de 0,25 s entre alvos, blocos seguidos da mesma sens sem pausa e, se um alvo esgotou em
     // todas as sens da rodada, as repeticoes dele contam como esgotadas sem jogar (analise/prova_curta.py, espera.py, pular.py)
-    'a7': { zero: true, curto: true, minutos: 5.6, extra: 'padrão', aberta: { z: [-1.34759, 1.42047, 0.87489], g: [1.25, 1.05] },
-      duelosPorRodada: [8, 17, 17], adapt: 0, aquec: 0 },
+    'a7': { zero: true, curto: true, minutos: 5.2, extra: 'padrão', aberta: { z: [-1.34759, 1.42047, 0.87489], g: [1.25, 1.05] },
+      duelosPorRodada: [7, 16, 16], adapt: 0, aquec: 0 },
     'a13': { zero: true, extra: '', aberta: { z: [-1.34759, -0.64362, 1.12489], g: [1.05, 1.01667, 0.98333, 0.95] },
       duelosPorRodada: [9, 18, 18, 18, 18], adapt: 0, aquec: 0 },
     'a20': { zero: true, extra: '', aberta: { z: [-1.34759, -0.54362, 0.99989], g: [1.2, 1.15, 1.1, 1.05, 1.0] },
